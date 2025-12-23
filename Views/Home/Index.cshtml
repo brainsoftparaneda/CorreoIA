@@ -1,0 +1,1131 @@
+@{
+    ViewData["Title"] = "Asistente de Email con IA";
+    var isAuthenticated = Context.Session.GetString("IsAuthenticated") == "true";
+}
+
+<div class="py-12">
+    <!-- Hero Section -->
+    <div class="bg-gradient-to-br from-primary-50 via-purple-50 to-primary-100 py-16 lg:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="hero-content">
+                    <div class="flex flex-wrap items-center gap-3 mb-6">
+                        <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-md">
+                            <i class="fas fa-bolt mr-2"></i>POTENCIADO POR IA
+                        </span>
+                        <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-green-500 text-white">
+                            <i class="fas fa-shield-alt mr-1"></i>SEGURO
+                        </span>
+                    </div>
+                    
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-gray-900 leading-tight">
+                        Revoluciona tu
+                        <span class="bg-gradient-to-r from-primary-600 to-purple-600 bg-clip-text text-transparent">Productividad</span>
+                        en el Email
+                    </h1>
+                    
+                    <p class="text-lg md:text-xl text-gray-600 mb-8 leading-relaxed">
+                        Automatiza respuestas, obtén sugerencias inteligentes y recupera horas de tu semana con nuestro asistente de IA para Outlook 365 y Gmail.
+                    </p>
+                    
+                    @if (!string.IsNullOrEmpty(ViewBag.Error))
+                    {
+                        <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg mb-6" role="alert">
+                            <div class="flex items-center">
+                                <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                                <div class="text-red-700 flex-1">@ViewBag.Error</div>
+                                <button type="button" class="text-red-600 hover:text-red-800 transition-colors close-error-btn">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    }
+                    
+                    <!-- CTA Buttons -->
+                    <div class="mb-8">
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            @if (!isAuthenticated)
+                            {
+                                <a asp-action="Register" asp-controller="Auth" class="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-lg font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                                    <i class="fas fa-rocket mr-2"></i>Comenzar Gratis
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-action="Dashboard" asp-controller="Home" class="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-lg font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                                    <i class="fas fa-tachometer-alt mr-2"></i>Ir al Dashboard
+                                </a>
+                            }
+                            <a href="#try-demo" class="inline-flex items-center justify-center px-8 py-4 border-2 border-primary-600 text-primary-600 rounded-lg font-semibold text-lg hover:bg-primary-50 transition-colors">
+                                <i class="fas fa-play-circle mr-2"></i>Probar Demo
+                            </a>
+                            <a href="#features" class="inline-flex items-center justify-center px-8 py-4 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold text-lg hover:bg-gray-50 transition-colors">
+                                <i class="fas fa-eye mr-2"></i>Ver Funciones
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Trust Badges -->
+                    <div class="trust-badges">
+                        <div class="flex flex-wrap items-center gap-6">
+                            <div class="flex items-center text-gray-700">
+                                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                <span class="font-medium">Sin configuración</span>
+                            </div>
+                            <div class="flex items-center text-gray-700">
+                                <i class="fas fa-clock text-primary-600 mr-2"></i>
+                                <span class="font-medium">Configuración en 2 min</span>
+                            </div>
+                            <div class="flex items-center text-gray-700">
+                                <i class="fas fa-user-shield text-blue-500 mr-2"></i>
+                                <span class="font-medium">100% Privado</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hero-visual relative">
+                    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden transition-transform duration-300 hover:scale-105">
+                        <div class="bg-gradient-to-r from-primary-600 to-primary-700 px-6 py-4">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-robot text-primary-100 text-xl"></i>
+                                </div>
+                                <div class="ml-3 flex-1">
+                                    <h6 class="text-white font-semibold mb-0">Asistente Email IA</h6>
+                                    <small class="text-primary-100">Dashboard en tiempo real</small>
+                                </div>
+                                <div class="ml-auto">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-500 text-white">
+                                        <i class="fas fa-circle text-xs mr-1"></i>Conectado
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <!-- Mockup Dashboard -->
+                            <div class="space-y-3">
+                                <div class="email-item bg-blue-50 border-l-4 border-primary-600 p-4 rounded-lg hover:bg-blue-100 transition-colors">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center text-white font-bold">J</div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <strong class="text-gray-900">Juan Pérez</strong>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">Urgente</span>
+                                            </div>
+                                            <p class="text-sm text-gray-600">Necesito tu respuesta para el proyecto...</p>
+                                        </div>
+                                        <button class="p-2 text-primary-600 hover:bg-primary-100 rounded-lg transition-colors">
+                                            <i class="fas fa-robot"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="email-item bg-white border-l-4 border-gray-200 p-4 rounded-lg hover:bg-gray-50 transition-colors">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center text-white font-bold">M</div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <strong class="text-gray-900">María García</strong>
+                                            </div>
+                                            <p class="text-sm text-gray-600">Reunión programada para mañana a las...</p>
+                                        </div>
+                                        <button class="p-2 text-green-600 hover:bg-green-100 rounded-lg transition-colors">
+                                            <i class="fas fa-robot"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="email-item bg-white border-l-4 border-gray-200 p-4 rounded-lg hover:bg-gray-50 transition-colors">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center text-white font-bold">C</div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <strong class="text-gray-900">Carlos López</strong>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">Adjunto</span>
+                                            </div>
+                                            <p class="text-sm text-gray-600">Documentos para revisión...</p>
+                                        </div>
+                                        <button class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors">
+                                            <i class="fas fa-robot"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Stats Preview -->
+                            <div class="mt-6 grid grid-cols-3 gap-3">
+                                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                    <div class="text-2xl font-bold text-gray-900 mb-1">12</div>
+                                    <small class="text-gray-600 text-xs">Correos hoy</small>
+                                </div>
+                                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                    <div class="text-2xl font-bold text-gray-900 mb-1">5</div>
+                                    <small class="text-gray-600 text-xs">IA usada</small>
+                                </div>
+                                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                    <div class="text-2xl font-bold text-gray-900 mb-1">2.5h</div>
+                                    <small class="text-gray-600 text-xs">Ahorradas</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="floating-elements absolute -z-10">
+                        <div class="absolute top-10 -left-10 w-20 h-20 bg-primary-200 rounded-full opacity-20 animate-pulse">
+                            <i class="fas fa-brain text-primary-600 text-2xl absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></i>
+                        </div>
+                        <div class="absolute top-1/2 -right-10 w-16 h-16 bg-purple-200 rounded-full opacity-20 animate-pulse delay-300">
+                            <i class="fas fa-envelope-open-text text-purple-600 text-xl absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></i>
+                        </div>
+                        <div class="absolute bottom-10 left-1/4 w-12 h-12 bg-blue-200 rounded-full opacity-20 animate-pulse delay-700">
+                            <i class="fas fa-chart-line text-blue-600 text-lg absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo Access Section -->
+    <div class="bg-gray-50 py-16 lg:py-20" id="try-demo">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-center">
+                <div class="w-full max-w-4xl">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-gray-900">
+                            <i class="fas fa-bolt text-yellow-500 mr-2"></i>
+                            Prueba Gratis Ahora
+                        </h2>
+                        <p class="text-lg text-gray-600 mb-4">
+                            Experimenta el poder de la IA con nuestra demo completa. La clave se guarda automáticamente para acceso continuo.
+                        </p>
+                        <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg max-w-2xl mx-auto">
+                            <div class="flex items-start">
+                                <i class="fas fa-info-circle text-blue-600 mr-3 mt-1"></i>
+                                <div class="text-left">
+                                    <strong class="text-blue-900 block mb-1">Acceso Automático y Persistente</strong>
+                                    <p class="text-blue-700 text-sm mb-0">
+                                        Una vez que uses la clave demo, se guardará automáticamente en tu navegador. 
+                                        Podrás acceder a tu bandeja de entrada directamente sin volver a ingresarla.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+                        <div class="bg-gradient-to-r from-primary-600 to-primary-700 px-6 py-5">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-rocket text-primary-100 text-xl"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <h4 class="text-white font-semibold mb-0">Acceso Demo Instantáneo</h4>
+                                    <small class="text-primary-100">100 créditos incluidos - Sin registro requerido</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-6 lg:p-8">
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+                                <div class="lg:col-span-2">
+                                    <h5 class="text-xl font-semibold mb-4 text-gray-900">
+                                        <i class="fas fa-key mr-2 text-primary-600"></i>
+                                        Tu Clave de Acceso Demo
+                                    </h5>
+                                    <div class="mb-6">
+                                        <div class="flex flex-col sm:flex-row gap-2">
+                                            <input type="text" 
+                                                   class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-gray-50 text-gray-700 font-mono" 
+                                                   id="demoApiKey" 
+                                                   value="@(ViewBag.DemoApiKey ?? "DEMO-12345-67890")" 
+                                                   readonly>
+                                            <button class="px-6 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors shadow-md hover:shadow-lg use-demo-key-btn" 
+                                                    id="copyDemoBtn">
+                                                <i class="fas fa-copy mr-2"></i>Copiar y Usar
+                                            </button>
+                                        </div>
+                                        <div class="mt-3 text-sm text-gray-600 flex items-center">
+                                            <i class="fas fa-info-circle mr-2 text-primary-600"></i>
+                                            Esta clave te da acceso completo a todas las funciones por 24 horas
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="demo-features">
+                                        <h6 class="text-lg font-semibold mb-4 text-gray-900">
+                                            <i class="fas fa-star mr-2 text-yellow-500"></i>
+                                            Incluye en la demo:
+                                        </h6>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <ul class="space-y-2">
+                                                <li class="flex items-center text-gray-700">
+                                                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                                    <span><strong>10 sugerencias IA</strong> incluidas en la demo</span>
+                                                </li>
+                                                <li class="flex items-center text-gray-700">
+                                                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                                    <span><strong>Bandeja de entrada</strong> simulada con datos de ejemplo</span>
+                                                </li>
+                                                <li class="flex items-center text-gray-700">
+                                                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                                    <span><strong>Dashboard completo</strong> con estadísticas en tiempo real</span>
+                                                </li>
+                                                <li class="flex items-center text-gray-700">
+                                                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                                    <span><strong>5 tonos diferentes</strong> de respuesta (Profesional, Amigable, Formal, Casual, Conciso)</span>
+                                                </li>
+                                            </ul>
+                                            <ul class="space-y-2">
+                                                <li class="flex items-center text-gray-700">
+                                                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                                    <span><strong>Análisis inteligente</strong> de importancia y contexto</span>
+                                                </li>
+                                                <li class="flex items-center text-gray-700">
+                                                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                                    <span><strong>Acceso persistente</strong> - La clave se guarda automáticamente</span>
+                                                </li>
+                                                <li class="flex items-center text-gray-700">
+                                                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                                    <span><strong>Integración real</strong> con Outlook 365 y Gmail (con licencia)</span>
+                                                </li>
+                                                <li class="flex items-center text-gray-700">
+                                                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                                    <span><strong>Chatbot integrado</strong> para consultas rápidas</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="lg:col-span-1">
+                                    <div class="text-center space-y-6">
+                                        <div class="demo-step">
+                                            <div class="w-12 h-12 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto mb-3">1</div>
+                                            <p class="text-gray-700 font-medium">Haz clic en "Copiar y Usar"</p>
+                                            <p class="text-gray-500 text-xs mt-1">La clave se activa automáticamente</p>
+                                        </div>
+                                        <div class="demo-step">
+                                            <div class="w-12 h-12 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto mb-3">2</div>
+                                            <p class="text-gray-700 font-medium">Selecciona tu proveedor</p>
+                                            <p class="text-gray-500 text-xs mt-1">Gmail o Outlook 365 (obligatorio)</p>
+                                        </div>
+                                        <div class="demo-step">
+                                            <div class="w-12 h-12 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto mb-3">3</div>
+                                            <p class="text-gray-700 font-medium">Acceso continuo</p>
+                                            <p class="text-gray-500 text-xs mt-1">La clave queda guardada para futuros accesos</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Provider Selection Section -->
+    <div class="bg-white py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-900">
+                    <i class="fas fa-envelope-open-text mr-2 text-primary-600"></i>
+                    Selecciona tu Proveedor de Correo
+                </h2>
+                <p class="text-lg text-gray-600">
+                    Elige con qué servicio de correo deseas trabajar
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-12">
+                <div class="provider-card bg-white border-2 border-gray-200 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 p-6 cursor-pointer" data-provider="Outlook365">
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-microsoft text-white text-4xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">Outlook 365</h3>
+                        <p class="text-gray-600 text-sm mb-4">Conecta tu cuenta de Microsoft Office 365</p>
+                        <div class="flex items-center justify-center text-sm text-gray-500">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Empresarial</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="provider-card bg-white border-2 border-gray-200 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 p-6 cursor-pointer" data-provider="Gmail">
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-gradient-to-r from-red-500 to-red-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-google text-white text-4xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">Gmail</h3>
+                        <p class="text-gray-600 text-sm mb-4">Conecta tu cuenta de Google Gmail</p>
+                        <div class="flex items-center justify-center text-sm text-gray-500">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Personal y Empresarial</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <p class="text-gray-600 text-sm">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Puedes cambiar de proveedor en cualquier momento
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Activation Section -->
+    <div class="bg-gray-100 py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-center">
+                <div class="w-full max-w-3xl">
+                    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                        <div class="bg-white border-b border-gray-200 px-6 py-5">
+                            <h4 class="text-2xl font-semibold text-gray-900 mb-0">
+                                <i class="fas fa-user-check mr-2 text-primary-600"></i>
+                                ¿Ya Tienes una Licencia?
+                            </h4>
+                        </div>
+                        <div class="p-6 lg:p-8">
+                            <form method="get" action="/email/inbox" class="activation-form">
+                                <input type="hidden" id="selectedProvider" name="provider" value="@ViewBag.SelectedProvider">
+                                <div class="mb-6">
+                                    <label for="apiKey" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        <i class="fas fa-key mr-2 text-primary-600"></i>
+                                        Ingresa Tu Clave API
+                                    </label>
+                                    <div class="flex">
+                                        <span class="inline-flex items-center px-4 bg-primary-600 text-white rounded-l-lg border border-r-0 border-primary-600">
+                                            <i class="fas fa-lock"></i>
+                                        </span>
+                                        <input type="text" 
+                                               class="flex-1 px-4 py-3 border border-gray-300 rounded-r-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" 
+                                               id="apiKey" 
+                                               name="apiKey" 
+                                               value="@ViewBag.ApiKey"
+                                               placeholder="Pega aquí tu clave API de licencia" 
+                                               required>
+                                    </div>
+                                    <div class="mt-3 text-sm text-gray-600 flex items-center">
+                                        <i class="fas fa-question-circle mr-2 text-primary-600"></i>
+                                        Encuentra tu clave API en el email de bienvenida o en tu panel de cliente
+                                    </div>
+                                </div>
+                                
+                                <div class="w-full">
+                                    <button type="submit" class="w-full px-6 py-4 bg-primary-600 text-white rounded-lg font-semibold text-lg shadow-lg hover:shadow-xl hover:bg-primary-700 transition-all">
+                                        <i class="fas fa-envelope-open-text mr-2"></i>
+                                        Acceder a Mi Bandeja de Entrada
+                                    </button>
+                                </div>
+                            </form>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 pt-8 border-t border-gray-200">
+                                <div class="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow p-6 text-center">
+                                    <div class="mb-4">
+                                        <i class="fas fa-gift text-4xl text-primary-600"></i>
+                                    </div>
+                                    <h5 class="text-lg font-semibold text-gray-900 mb-2">Prueba Gratis</h5>
+                                    <p class="text-gray-600 text-sm mb-4">7 días con todas las funciones</p>
+                                    <button type="button" 
+                                            class="w-full px-4 py-2 border-2 border-primary-600 text-primary-600 rounded-lg font-semibold hover:bg-primary-50 transition-colors open-trial-modal-btn">
+                                        Solicitar Demo Extendida
+                                    </button>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow p-6 text-center">
+                                    <div class="mb-4">
+                                        <i class="fas fa-shopping-cart text-4xl text-green-600"></i>
+                                    </div>
+                                    <h5 class="text-lg font-semibold text-gray-900 mb-2">Comprar Licencia</h5>
+                                    <p class="text-gray-600 text-sm mb-4">Planes desde $8.000 CLP</p>
+                                    <a href="/purchase/plans" 
+                                            class="w-full px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors inline-block text-center">
+                                        Ver Planes y Precios
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="py-16 lg:py-20" id="features">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-gray-900">
+                    <i class="fas fa-magic mr-2 text-primary-600"></i>
+                    Características que Transformarán tu Email
+                </h2>
+                <p class="text-lg text-gray-600">
+                    Descubre cómo nuestra IA puede revolucionar tu gestión de correo
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-2 p-6">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-robot text-white text-2xl"></i>
+                        </div>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-900">Respuestas IA Inteligentes</h4>
+                    <p class="text-gray-600 mb-4">
+                        Genera respuestas contextuales en segundos usando DeepSeek AI. Elige entre diferentes tonos y estilos. 
+                        El sistema analiza automáticamente el contenido del email para generar respuestas relevantes.
+                    </p>
+                    <ul class="space-y-2">
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>5 tonos diferentes:</strong> Profesional, Amigable, Formal, Casual, Conciso</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Análisis contextual:</strong> Comprende el tono y urgencia del email original</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Múltiples sugerencias:</strong> Genera varias opciones de respuesta para elegir</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Edición previa:</strong> Personaliza y ajusta la respuesta antes de enviar</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-2 p-6">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-envelope text-white text-2xl"></i>
+                        </div>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-900">Integración con Outlook 365 y Gmail</h4>
+                    <p class="text-gray-600 mb-4">
+                        Conéctate directamente a tu cuenta de Office 365 Outlook o Gmail mediante OAuth 2.0. 
+                        Cambia entre proveedores fácilmente desde la misma interfaz.
+                    </p>
+                    <ul class="space-y-2">
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Autenticación segura:</strong> OAuth 2.0 con Microsoft y Google</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Lectura en tiempo real:</strong> Accede a tu bandeja de entrada al instante</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Envío directo:</strong> Envía respuestas desde la misma interfaz</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Búsqueda y filtros:</strong> Encuentra emails por remitente, asunto o contenido</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Cambio de proveedor:</strong> Alterna entre Outlook y Gmail sin perder configuración</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-2 p-6">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-chart-line text-white text-2xl"></i>
+                        </div>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-900">Sistema de Licencias y Pagos</h4>
+                    <p class="text-gray-600 mb-4">
+                        Sistema completo de gestión de API keys con integración de pagos Flow.cl. 
+                        Administra créditos, clientes y compras desde un panel administrativo centralizado.
+                    </p>
+                    <ul class="space-y-2">
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Control de créditos:</strong> Monitorea el uso en tiempo real con límites configurables</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Panel administrativo:</strong> Gestión completa de API keys, clientes y compras</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Pagos integrados:</strong> Procesamiento seguro con Flow.cl (Chile)</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Planes flexibles:</strong> Desde $8.000 CLP con diferentes niveles de créditos</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Clave demo persistente:</strong> Acceso continuo sin volver a solicitarla</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Feature 4 -->
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-2 p-6">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-clock text-white text-2xl"></i>
+                        </div>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-900">Ahorro de Tiempo</h4>
+                    <p class="text-gray-600 mb-4">
+                        Recupera horas de tu semana automatizando respuestas repetitivas.
+                    </p>
+                    <ul class="space-y-2">
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Hasta 80% más rápido:</strong> Reduce el tiempo de respuesta</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Respuestas consistentes:</strong> Mantén un tono profesional uniforme</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Feature 5 -->
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-2 p-6">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-red-500 to-red-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-shield-alt text-white text-2xl"></i>
+                        </div>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-900">Seguridad y Privacidad</h4>
+                    <p class="text-gray-600 mb-4">
+                        Tus datos están protegidos con encriptación de grado empresarial.
+                    </p>
+                    <ul class="space-y-2">
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Encriptación SSL:</strong> Todos los datos en tránsito protegidos</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Sin almacenamiento:</strong> No guardamos tus emails</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Cumplimiento GDPR:</strong> Totalmente compatible con regulaciones</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Feature 6 -->
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-2 p-6">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-purple-600 to-purple-700 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                        </div>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-900">Diseño Responsivo</h4>
+                    <p class="text-gray-600 mb-4">
+                        Accede desde cualquier dispositivo con nuestra interfaz optimizada.
+                    </p>
+                    <ul class="space-y-2">
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Multi-dispositivo:</strong> Funciona en desktop, tablet y móvil</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Interfaz intuitiva:</strong> Fácil de usar sin capacitación</span>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            <span><strong>Carga rápida:</strong> Optimizado para máxima velocidad</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
+                    <i class="fas fa-rocket mr-2"></i>
+                    ¿Listo para Transformar tu Email?
+                </h2>
+                <p class="text-lg md:text-xl mb-10 opacity-90 max-w-2xl mx-auto">
+                    Únete a miles de usuarios que ya ahorran horas cada semana con nuestro asistente de IA.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+                    <a href="#try-demo" class="inline-flex items-center justify-center px-8 py-4 bg-white text-primary-600 rounded-lg font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                        <i class="fas fa-play-circle mr-2"></i>Probar Demo Gratis
+                    </a>
+                    <a href="/purchase/plans" 
+                            class="inline-flex items-center justify-center px-8 py-4 border-2 border-white text-white rounded-lg font-semibold text-lg hover:bg-white hover:text-primary-600 transition-colors">
+                        <i class="fas fa-shopping-cart mr-2"></i>Ver Planes
+                    </a>
+                    <button type="button" 
+                            class="inline-flex items-center justify-center px-8 py-4 border-2 border-white text-white rounded-lg font-semibold text-lg hover:bg-white hover:text-primary-600 transition-colors open-help-modal-btn">
+                        <i class="fas fa-question-circle mr-2"></i>¿Cómo Funciona?
+                    </button>
+                </div>
+                
+                <div class="mt-12">
+                    <div class="flex flex-wrap justify-center gap-8 md:gap-12">
+                        <div class="text-center">
+                            <div class="text-3xl md:text-4xl font-bold mb-2">2,500+</div>
+                            <div class="text-primary-100 text-sm md:text-base">Usuarios Activos</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl md:text-4xl font-bold mb-2">85%</div>
+                            <div class="text-primary-100 text-sm md:text-base">Tiempo Ahorrado</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl md:text-4xl font-bold mb-2">4.9/5</div>
+                            <div class="text-primary-100 text-sm md:text-base">Satisfacción</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl md:text-4xl font-bold mb-2">24/7</div>
+                            <div class="text-primary-100 text-sm md:text-base">Soporte</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+   /* Reemplazar: */
+* {
+    transition: all 0.2s ease;
+}
+
+/* Por: */
+button, 
+a, 
+input, 
+textarea, 
+select,
+.provider-card,
+.hero-visual,
+.email-item {
+    transition: all 0.2s ease;
+}
+</style>
+
+<!-- Modales con Tailwind CSS -->
+<!-- Modal de Prueba Gratuita -->
+<div id="trialModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+        <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white px-6 py-4 rounded-t-2xl flex justify-between items-center">
+            <h5 class="text-lg font-semibold flex items-center">
+                <i class="fas fa-gift mr-2"></i>Prueba Gratuita Extendida
+            </h5>
+            <button type="button" class="text-white hover:text-gray-200 transition-colors close-trial-modal-btn">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="p-6">
+            <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg mb-6">
+                <div class="flex items-center">
+                    <i class="fas fa-info-circle text-blue-600 mr-2"></i>
+                    <span class="text-blue-700">Obtén 7 días completos con 500 créditos para probar todas las funciones premium.</span>
+                </div>
+            </div>
+            <form id="trialForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Tu Email</label>
+                    <input type="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="tu@email.com" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nombre Completo</label>
+                    <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="Tu nombre" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Empresa (Opcional)</label>
+                    <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="Nombre de empresa">
+                </div>
+                <button type="submit" class="w-full px-6 py-3 bg-primary-600 text-white rounded-lg font-semibold hover:bg-primary-700 transition-colors">
+                    <i class="fas fa-paper-plane mr-2"></i>Solicitar Prueba Gratuita
+                </button>
+            </form>
+            <div class="mt-4 text-center">
+                <small class="text-gray-600 flex items-center justify-center">
+                    <i class="fas fa-shield-alt mr-1"></i>
+                    Tu información está protegida. No spam, garantizado.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Precios -->
+<div id="pricingModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+        <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white px-6 py-4 rounded-t-2xl flex justify-between items-center">
+            <h5 class="text-lg font-semibold flex items-center">
+                <i class="fas fa-tags mr-2"></i>Planes y Precios
+            </h5>
+            <button type="button" class="text-white hover:text-gray-200 transition-colors close-pricing-modal-btn">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white border border-gray-200 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 text-center">
+                    <div class="bg-primary-600 text-white py-6 rounded-t-xl">
+                        <h4 class="text-xl font-semibold mb-0">Básico</h4>
+                        <div class="mt-4">
+                            <span class="text-4xl font-bold">$29</span>
+                            <span class="text-primary-100">/mes</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-600 mb-6">Perfecto para freelancers y emprendedores</p>
+                        <ul class="space-y-3 mb-6 text-left">
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                500 respuestas IA/mes
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                1 cuenta Outlook
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                Soporte por email
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                Dashboard básico
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                5 tonos de respuesta
+                            </li>
+                        </ul>
+                        <button class="w-full px-4 py-2 border-2 border-primary-600 text-primary-600 rounded-lg font-semibold hover:bg-primary-50 transition-colors">
+                            <i class="fas fa-shopping-cart mr-2"></i>Elegir Básico
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white border-2 border-primary-500 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 text-center relative">
+                    <span class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-yellow-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                        Más Popular
+                    </span>
+                    <div class="bg-primary-600 text-white py-6 rounded-t-xl">
+                        <h4 class="text-xl font-semibold mb-0">Profesional</h4>
+                        <div class="mt-4">
+                            <span class="text-4xl font-bold">$79</span>
+                            <span class="text-primary-100">/mes</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-600 mb-6">Ideal para equipos y pequeñas empresas</p>
+                        <ul class="space-y-3 mb-6 text-left">
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                2,000 respuestas IA/mes
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                Hasta 5 cuentas Outlook
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                Soporte prioritario 24/7
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                Dashboard avanzado
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                Tonos personalizados
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                Análisis de productividad
+                            </li>
+                        </ul>
+                        <button class="w-full px-4 py-2 bg-primary-600 text-white rounded-lg font-semibold hover:bg-primary-700 transition-colors">
+                            <i class="fas fa-rocket mr-2"></i>Elegir Profesional
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-6">
+                <p class="text-gray-600 flex items-center justify-center">
+                    <i class="fas fa-sync-alt mr-2"></i>
+                    Todos los planes incluyen actualizaciones gratuitas. Cancela cuando quieras.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Ayuda -->
+<div id="helpModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+        <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white px-6 py-4 rounded-t-2xl flex justify-between items-center">
+            <h5 class="text-lg font-semibold flex items-center">
+                <i class="fas fa-question-circle mr-2"></i>Ayuda y Soporte
+            </h5>
+            <button type="button" class="text-white hover:text-gray-200 transition-colors close-help-modal-btn">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="p-6">
+            <div class="mb-6">
+                <h6 class="text-lg font-semibold mb-4 text-gray-900 flex items-center">
+                    <i class="fas fa-play-circle mr-2 text-primary-600"></i>
+                    ¿Cómo empezar?
+                </h6>
+                <div class="space-y-4">
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">1</div>
+                        <div>
+                            <strong class="text-gray-900 block mb-1">Activa la clave demo</strong>
+                            <p class="text-gray-600 text-sm mb-0">
+                                Haz clic en "Copiar y Usar" con la clave <code class="bg-gray-100 px-2 py-1 rounded">DEMO-12345-67890</code>. 
+                                Se guardará automáticamente para acceso continuo.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">2</div>
+                        <div>
+                            <strong class="text-gray-900 block mb-1">Acceso automático a la bandeja</strong>
+                            <p class="text-gray-600 text-sm mb-0">
+                                Serás redirigido automáticamente a tu bandeja de entrada. 
+                                En futuras visitas, solo haz clic en "Bandeja" o "Empezar" para acceder directamente.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">3</div>
+                        <div>
+                            <strong class="text-gray-900 block mb-1">Conéctate a tu correo (opcional)</strong>
+                            <p class="text-gray-600 text-sm mb-0">
+                                Para usar con tu correo real, selecciona Outlook 365 o Gmail y autentícate. 
+                                También puedes comprar una licencia con más créditos desde <a href="/purchase/plans" class="text-primary-600 hover:underline">nuestros planes</a>.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">4</div>
+                        <div>
+                            <strong class="text-gray-900 block mb-1">Genera respuestas con IA</strong>
+                            <p class="text-gray-600 text-sm mb-0">
+                                Selecciona un email y usa el botón de IA para generar respuestas inteligentes. 
+                                Elige el tono, edita si es necesario y envía.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-6">
+                <h6 class="text-lg font-semibold mb-3 text-gray-900 flex items-center">
+                    <i class="fas fa-cogs mr-2 text-green-600"></i>
+                    Configuración de Outlook 365
+                </h6>
+                <p class="text-gray-600 text-sm">
+                    Para conectar tu cuenta real de Outlook, necesitas registrar una aplicación en Azure AD y configurar los permisos Mail.Read y Mail.Send.
+                </p>
+            </div>
+            
+            <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg">
+                <div class="flex items-start">
+                    <i class="fas fa-life-ring text-2xl text-blue-600 mr-3 mt-1"></i>
+                    <div>
+                        <strong class="text-gray-900 block mb-1">Soporte Técnico</strong>
+                        <p class="text-gray-700 mb-0">support@emailai.com</p>
+                        <small class="text-gray-600">Respuesta en menos de 24 horas</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/js/home-index.js" asp-append-version="true"></script>
+    <script>
+        // Funciones helper para modales (compatibles con inbox-utils.js)
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function hideModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+        
+        // Pasar datos del servidor al JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            @if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <text>
+                setTimeout(() => {
+                    if (typeof showNotification === 'function') {
+                        showNotification('@ViewBag.Error', 'danger');
+                    }
+                }, 500);
+                </text>
+            }
+            
+            // Event listeners para cerrar modales al hacer clic fuera
+            document.querySelectorAll('[id$="Modal"]').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        hideModal(modal.id);
+                    }
+                });
+            });
+            
+            // Event listeners para botones de cerrar modales
+            document.querySelectorAll('.close-trial-modal-btn').forEach(btn => {
+                btn.addEventListener('click', () => hideModal('trialModal'));
+            });
+            
+            document.querySelectorAll('.close-pricing-modal-btn').forEach(btn => {
+                btn.addEventListener('click', () => hideModal('pricingModal'));
+            });
+            
+            document.querySelectorAll('.close-help-modal-btn').forEach(btn => {
+                btn.addEventListener('click', () => hideModal('helpModal'));
+            });
+            
+            // Event listeners para abrir modales
+            document.querySelectorAll('.open-trial-modal-btn').forEach(btn => {
+                btn.addEventListener('click', () => showModal('trialModal'));
+            });
+            
+            document.querySelectorAll('.open-pricing-modal-btn').forEach(btn => {
+                btn.addEventListener('click', () => showModal('pricingModal'));
+            });
+            
+            document.querySelectorAll('.open-help-modal-btn').forEach(btn => {
+                btn.addEventListener('click', () => showModal('helpModal'));
+            });
+            
+            // Event listener para cerrar alerta de error
+            document.querySelectorAll('.close-error-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.bg-red-50').remove();
+                });
+            });
+            
+            // Event listener para botón de usar demo key
+            document.querySelectorAll('.use-demo-key-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (typeof useDemoKey === 'function') {
+                        useDemoKey();
+                    }
+                });
+            });
+        });
+    </script>
+    
+    <!-- Modal para seleccionar proveedor después de copiar la key -->
+    <div id="providerSelectionModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-[70] flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-xl sm:rounded-2xl shadow-2xl max-w-md w-full mx-auto my-auto overflow-hidden max-h-[95vh] flex flex-col">
+            <!-- Header del modal -->
+            <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white px-4 sm:px-6 py-3 sm:py-4 flex-shrink-0">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                        <i class="fas fa-envelope text-sm sm:text-base"></i>
+                        <span class="text-sm sm:text-base">Selecciona tu Proveedor de Correo</span>
+                    </h3>
+                    <!-- Botón de cerrar deshabilitado - debe seleccionar proveedor -->
+                    <button onclick="closeProviderSelectionModal()" class="text-white hover:text-gray-200 transition-colors p-1 opacity-50 cursor-not-allowed" aria-label="Selecciona un proveedor para continuar" title="Debes seleccionar un proveedor para continuar" disabled>
+                        <i class="fas fa-times text-lg sm:text-xl"></i>
+                    </button>
+                </div>
+                <p class="text-xs sm:text-sm text-primary-100 mt-1">Es obligatorio seleccionar un proveedor para continuar</p>
+            </div>
+            
+            <!-- Contenido del modal -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1">
+                <div class="space-y-3">
+                    <!-- Opción Outlook 365 -->
+                    <button onclick="selectProviderAndContinue('Outlook365')" class="w-full p-3 sm:p-4 rounded-lg sm:rounded-xl border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all text-left group">
+                        <div class="flex items-center gap-3 sm:gap-4">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform flex-shrink-0">
+                                <i class="fab fa-microsoft text-xl sm:text-2xl"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-bold text-gray-900 text-sm sm:text-base truncate">Outlook 365</div>
+                                <div class="text-xs sm:text-sm text-gray-600 truncate">Microsoft Office 365</div>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400 group-hover:text-blue-600 transition-colors flex-shrink-0 text-sm sm:text-base"></i>
+                        </div>
+                    </button>
+                    
+                    <!-- Opción Gmail -->
+                    <button onclick="selectProviderAndContinue('Gmail')" class="w-full p-3 sm:p-4 rounded-lg sm:rounded-xl border-2 border-gray-200 hover:border-red-500 hover:bg-red-50 transition-all text-left group">
+                        <div class="flex items-center gap-3 sm:gap-4">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-red-500 to-red-600 rounded-lg sm:rounded-xl flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform flex-shrink-0">
+                                <i class="fab fa-google text-xl sm:text-2xl"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-bold text-gray-900 text-sm sm:text-base truncate">Gmail</div>
+                                <div class="text-xs sm:text-sm text-gray-600 truncate">Google Gmail</div>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400 group-hover:text-red-600 transition-colors flex-shrink-0 text-sm sm:text-base"></i>
+                        </div>
+                    </button>
+                </div>
+                
+                <!-- Información adicional -->
+                <div class="mt-4 sm:mt-6 p-3 sm:p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <div class="flex items-start gap-2 sm:gap-3">
+                        <i class="fas fa-exclamation-triangle text-yellow-600 mt-0.5 text-sm sm:text-base flex-shrink-0"></i>
+                        <div class="text-xs sm:text-sm text-yellow-800 min-w-0">
+                            <p class="font-semibold mb-1">Importante</p>
+                            <p class="text-xs leading-relaxed">Debes seleccionar un proveedor para continuar. Esta selección se guardará para tu sesión.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        /* Responsive para modal de selección de proveedor */
+        @@media (max-width: 640px) {
+            #providerSelectionModal {
+                align-items: center;
+                padding: 0.5rem;
+            }
+            
+            #providerSelectionModal .bg-white {
+                margin: 0 auto;
+                max-height: calc(100vh - 1rem);
+                width: calc(100% - 1rem);
+                max-width: calc(100vw - 1rem);
+            }
+            
+            #providerSelectionModal .overflow-y-auto {
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+    </style>
+}

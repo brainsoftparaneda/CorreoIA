@@ -1,0 +1,150 @@
+@using EmailAIReplyAssistant.Models.Requests
+@{
+    ViewData["Title"] = "Reglas Automáticas - Configuración";
+    var suggestedRules = ViewBag.SuggestedRules as List<SuggestedRule> ?? new List<SuggestedRule>();
+}
+
+<div class="min-h-screen bg-gradient-to-br from-primary-50 via-purple-50 to-primary-100">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Progress Indicator -->
+        <div class="mb-8">
+            <div class="flex items-center justify-center">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <span class="ml-2 text-sm font-medium text-gray-500">Bienvenida</span>
+                    </div>
+                    <div class="w-16 h-1 bg-green-500"></div>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <span class="ml-2 text-sm font-medium text-gray-500">Conectar Email</span>
+                    </div>
+                    <div class="w-16 h-1 bg-green-500"></div>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <span class="ml-2 text-sm font-medium text-gray-500">Entrenar IA</span>
+                    </div>
+                    <div class="w-16 h-1 bg-primary-600"></div>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-primary-600 text-white rounded-full flex items-center justify-center font-bold">4</div>
+                        <span class="ml-2 text-sm font-medium text-primary-600">Reglas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 md:p-12">
+            <div class="text-center mb-8">
+                <div class="mx-auto w-24 h-24 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mb-6">
+                    <i class="fas fa-cogs text-white text-4xl"></i>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Configura tus Primeras Reglas
+                </h1>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Basándonos en tus emails, te sugerimos estas reglas automáticas. Activa las que te interesen.
+                </p>
+            </div>
+
+            <!-- Suggested Rules -->
+            <div class="space-y-4 mb-8" id="rules-container">
+                @for (int i = 0; i < suggestedRules.Count; i++)
+                {
+                    var rule = suggestedRules[i];
+                    <div class="border-2 border-gray-200 rounded-xl p-6 hover:border-primary-500 transition-all" data-rule-index="@i">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 mt-1">
+                                <input type="checkbox" 
+                                       id="rule-@i" 
+                                       value="@i"
+                                       class="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                                       onchange="updateSelectedRules()">
+                            </div>
+                            <div class="ml-4 flex-1">
+                                <label for="rule-@i" class="cursor-pointer">
+                                    <h3 class="text-lg font-bold text-gray-900 mb-1">@rule.Name</h3>
+                                    <p class="text-gray-600">@rule.Description</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (suggestedRules.Count == 0)
+            {
+                <div class="text-center py-8 text-gray-500">
+                    <i class="fas fa-info-circle text-4xl mb-4"></i>
+                    <p>No hay reglas sugeridas disponibles. Puedes crear reglas personalizadas más adelante desde el panel de configuración.</p>
+                </div>
+            }
+
+            <!-- Info Box -->
+            <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg mb-8">
+                <div class="flex items-start">
+                    <i class="fas fa-lightbulb text-blue-600 mr-3 mt-1"></i>
+                    <div class="flex-1">
+                        <p class="text-sm text-blue-700">
+                            <strong>Tip:</strong> Puedes crear y modificar reglas más adelante desde el panel de automatización. Estas son solo sugerencias para comenzar.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complete Button -->
+            <div class="text-center">
+                <button onclick="completeOnboarding()" 
+                        class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                    <span>Finalizar Configuración</span>
+                    <i class="fas fa-check ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script>
+        function updateSelectedRules() {
+            // Esta función se puede usar para mostrar/ocultar elementos según las reglas seleccionadas
+        }
+
+        async function completeOnboarding() {
+            const selectedRules = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                const response = await fetch('/onboarding/step4/complete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify({ selectedRules: selectedRules })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    window.location.href = data.redirect;
+                } else {
+                    alert('Error: ' + (data.error || 'Error desconocido'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al completar la configuración. Por favor, intenta nuevamente.');
+            }
+        }
+    </script>
+}
+

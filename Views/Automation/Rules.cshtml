@@ -1,0 +1,282 @@
+@{
+    ViewData["Title"] = "Reglas de Automatización";
+    var rules = ViewBag.Rules as List<EmailAIReplyAssistant.Models.AutomationRuleModel> ?? new List<EmailAIReplyAssistant.Models.AutomationRuleModel>();
+}
+
+<div class="min-h-screen bg-gray-50">
+
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
+        <!-- Header -->
+        <div class="mb-6 md:mb-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Reglas de Automatización</h1>
+                    <p class="mt-1 md:mt-2 text-sm md:text-base text-gray-600">Crea y gestiona reglas automáticas para tus emails</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="importRule()" 
+                            class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm">
+                        <i class="fas fa-upload mr-2"></i>Importar
+                    </button>
+                    <div class="relative">
+                        <button onclick="showCreateMenu()" 
+                                class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm">
+                            <i class="fas fa-plus mr-2"></i>Nueva Regla
+                        </button>
+                        <div id="createMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-10">
+                            <a asp-action="CreateRule" asp-route-mode="wizard" 
+                               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-list-ol mr-2"></i>Asistente (3 Pasos)
+                            </a>
+                            <a asp-action="CreateRule" 
+                               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-project-diagram mr-2"></i>Editor Visual
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="mb-6 bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                    <p class="text-red-700">@ViewBag.Error</p>
+                </div>
+            </div>
+        }
+
+        <!-- Rules List -->
+        @if (rules.Any())
+        {
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                @foreach (var rule in rules)
+                {
+                    <div class="bg-white rounded-xl shadow-md p-4 md:p-6 hover:shadow-lg transition-shadow">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-bold text-gray-900 mb-1">@rule.Name</h3>
+                                <p class="text-sm text-gray-600 mb-2">@(string.IsNullOrEmpty(rule.Description) ? "Sin descripción" : rule.Description)</p>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs px-2 py-1 rounded @(rule.IsActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800")">
+                                        @(rule.IsActive ? "Activa" : "Inactiva")
+                                    </span>
+                                    <span class="text-xs px-2 py-1 rounded bg-blue-100 text-blue-800">
+                                        Prioridad: @rule.Priority
+                                    </span>
+                                    <span class="text-xs px-2 py-1 rounded bg-purple-100 text-purple-800">
+                                        v@rule.Version
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="toggleRule('@rule.Id', @rule.IsActive.ToString().ToLower())" 
+                                        class="p-2 @(rule.IsActive ? "text-yellow-600 hover:bg-yellow-50" : "text-green-600 hover:bg-green-50") rounded-lg transition-colors"
+                                        title="@(rule.IsActive ? "Desactivar" : "Activar")">
+                                    <i class="fas fa-@(rule.IsActive ? "pause" : "play")"></i>
+                                </button>
+                                <a asp-action="EditRule" asp-route-id="@rule.Id" 
+                                   class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                   title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button onclick="deleteRule('@rule.Id')" 
+                                        class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                        title="Eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Rule Summary -->
+                        <div class="border-t border-gray-200 pt-4 mt-4">
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p class="text-gray-600">Triggers</p>
+                                    <p class="font-semibold text-gray-900">@rule.Triggers.Count</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600">Condiciones</p>
+                                    <p class="font-semibold text-gray-900">@rule.Conditions.Count</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600">Acciones</p>
+                                    <p class="font-semibold text-gray-900">@rule.Actions.Count</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600">Ejecuciones</p>
+                                    <p class="font-semibold text-gray-900">@rule.ExecutionCount</p>
+                                </div>
+                            </div>
+                            @if (rule.LastExecutedAt.HasValue)
+                            {
+                                <p class="text-xs text-gray-500 mt-2">
+                                    Última ejecución: @rule.LastExecutedAt.Value.ToString("dd/MM/yyyy HH:mm")
+                                </p>
+                            }
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex items-center gap-2 mt-4 pt-4 border-t border-gray-200">
+                            <button onclick="exportRule('@rule.Id')" 
+                                    class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                                <i class="fas fa-download mr-1"></i>Exportar
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="bg-white rounded-xl shadow-md p-12 text-center">
+                <i class="fas fa-magic text-6xl text-gray-400 mb-4"></i>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">No hay reglas creadas</h3>
+                <p class="text-gray-600 mb-6">Crea tu primera regla de automatización para comenzar</p>
+                <a asp-action="CreateRule" 
+                   class="inline-flex items-center px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Crear Primera Regla
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Import Modal -->
+<div id="importModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-bold text-gray-900">Importar Regla</h2>
+            <button onclick="closeImportModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <textarea id="importRuleJson" 
+                  class="w-full h-64 p-4 border border-gray-300 rounded-lg font-mono text-sm"
+                  placeholder="Pega aquí el JSON de la regla a importar..."></textarea>
+        <div class="flex items-center justify-end gap-2 mt-4">
+            <button onclick="closeImportModal()" 
+                    class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                Cancelar
+            </button>
+            <button onclick="doImportRule()" 
+                    class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                Importar
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleRule(ruleId, currentState) {
+            fetch(`/automation/api/rules/${ruleId}/toggle`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(!currentState)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al cambiar el estado de la regla');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al cambiar el estado de la regla');
+            });
+        }
+
+        function deleteRule(ruleId) {
+            if (!confirm('¿Estás seguro de que deseas eliminar esta regla? Esta acción no se puede deshacer.')) {
+                return;
+            }
+
+            fetch(`/automation/api/rules/${ruleId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al eliminar la regla');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al eliminar la regla');
+            });
+        }
+
+        function exportRule(ruleId) {
+            fetch(`/automation/api/rules/${ruleId}/export`)
+                .then(response => response.text())
+                .then(json => {
+                    // Crear blob y descargar
+                    const blob = new Blob([json], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `rule-${ruleId}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error al exportar la regla');
+                });
+        }
+
+        function importRule() {
+            document.getElementById('importModal').classList.remove('hidden');
+        }
+
+        function closeImportModal() {
+            document.getElementById('importModal').classList.add('hidden');
+            document.getElementById('importRuleJson').value = '';
+        }
+
+        function doImportRule() {
+            const json = document.getElementById('importRuleJson').value;
+            if (!json.trim()) {
+                alert('Por favor, ingresa el JSON de la regla');
+                return;
+            }
+
+            fetch('/automation/api/rules/import', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ ruleJson: json })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    closeImportModal();
+                    location.reload();
+                } else {
+                    alert('Error al importar: ' + (data.error || 'Error desconocido'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al importar la regla');
+            });
+        }
+    </script>
+}
+

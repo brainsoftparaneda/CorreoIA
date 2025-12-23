@@ -1,0 +1,36 @@
+@{
+    var isUserAuthenticated = !string.IsNullOrEmpty(Context.Session.GetString("UserId"));
+}
+
+@if (isUserAuthenticated)
+{
+    Layout = "_AuthenticatedLayout";
+}
+else
+{
+    Layout = "_UnauthenticatedLayout";
+}
+
+@RenderBody()
+
+@* Pasar secciones al layout padre *@
+@if (IsSectionDefined("Scripts"))
+{
+    @section Scripts {
+        @RenderSection("Scripts", required: false)
+    }
+}
+
+@if (IsSectionDefined("Styles"))
+{
+    @section Styles {
+        @RenderSection("Styles", required: false)
+    }
+}
+
+@if (IsSectionDefined("HeadScripts"))
+{
+    @section HeadScripts {
+        @RenderSection("HeadScripts", required: false)
+    }
+}

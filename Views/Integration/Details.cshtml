@@ -1,0 +1,267 @@
+@{
+    ViewData["Title"] = "Detalles de Integración";
+    var integration = ViewBag.Integration as EmailAIReplyAssistant.Models.IntegrationModel;
+    var logs = ViewBag.Logs as List<EmailAIReplyAssistant.Data.Models.IntegrationLog> ?? new List<EmailAIReplyAssistant.Data.Models.IntegrationLog>();
+}
+
+@if (integration == null)
+{
+    <div class="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div class="text-center">
+            <p class="text-gray-600">Integración no encontrada</p>
+            <a asp-action="Index" class="text-primary-600 hover:underline">Volver a integraciones</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="min-h-screen bg-gray-50">
+        <!-- Header Contextual con Breadcrumb -->
+        @await Html.PartialAsync("_ContextualHeader")
+        
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
+            <!-- Header -->
+            <div class="mb-6 md:mb-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-gray-900">@integration.Name</h1>
+                        <p class="mt-1 md:mt-2 text-sm md:text-base text-gray-600">@integration.IntegrationType</p>
+                    </div>
+                    <a asp-action="Index" 
+                       class="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>Volver
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Main Content -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Status and Actions -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-900">Estado</h2>
+                                <p class="text-sm text-gray-600 mt-1">Estado actual de la integración</p>
+                            </div>
+                            <span class="px-4 py-2 rounded-lg @GetStatusColor(integration.Status)">
+                                @integration.Status
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <p class="text-sm text-gray-600">Última Sincronización</p>
+                                <p class="font-semibold text-gray-900">
+                                    @(integration.LastSyncAt?.ToString("dd/MM/yyyy HH:mm") ?? "Nunca")
+                                </p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Creada</p>
+                                <p class="font-semibold text-gray-900">
+                                    @integration.CreatedAt.ToString("dd/MM/yyyy")
+                                </p>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(integration.LastError))
+                        {
+                            <div class="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                                <p class="text-sm text-red-700">
+                                    <i class="fas fa-exclamation-circle mr-2"></i>@integration.LastError
+                                </p>
+                            </div>
+                        }
+
+                        <div class="flex items-center gap-4 mt-6">
+                            <button onclick="testConnection('@integration.Id')" 
+                                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-plug mr-2"></i>Probar Conexión
+                            </button>
+                            <button onclick="syncIntegration('@integration.Id')" 
+                                    class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                                <i class="fas fa-sync mr-2"></i>Sincronizar Ahora
+                            </button>
+                            @if (integration.IsActive)
+                            {
+                                <button onclick="deactivateIntegration('@integration.Id')" 
+                                        class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors">
+                                    Desactivar
+                                </button>
+                            }
+                            else
+                            {
+                                <button onclick="activateIntegration('@integration.Id')" 
+                                        class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                                    Activar
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Activity Logs -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h2 class="text-xl font-bold text-gray-900 mb-4">Registro de Actividades</h2>
+                        <div class="space-y-3">
+                            @if (logs.Any())
+                            {
+                                @foreach (var log in logs)
+                                {
+                                    <div class="border-l-4 @GetLogBorderColor(log.Status) p-4 bg-gray-50 rounded-r-lg">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-sm font-medium text-gray-900">@log.EventType</span>
+                                            <span class="text-xs text-gray-500">@log.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600">@log.Message</p>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <p class="text-gray-600 text-center py-8">No hay registros de actividad</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="space-y-6">
+                    <!-- Configuration -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Configuración</h3>
+                        <div class="space-y-3 text-sm">
+                            <div>
+                                <p class="text-gray-600">Tipo</p>
+                                <p class="font-semibold text-gray-900">@integration.IntegrationType</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-600">Estado</p>
+                                <p class="font-semibold text-gray-900">@integration.Status</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-600">Activa</p>
+                                <p class="font-semibold text-gray-900">@(integration.IsActive ? "Sí" : "No")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@functions {
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "active" => "bg-green-100 text-green-800",
+            "inactive" => "bg-gray-100 text-gray-800",
+            "error" => "bg-red-100 text-red-800",
+            "pending" => "bg-yellow-100 text-yellow-800",
+            _ => "bg-gray-100 text-gray-800"
+        };
+    }
+
+    private string GetLogBorderColor(string status)
+    {
+        return status switch
+        {
+            "success" => "border-green-500",
+            "error" => "border-red-500",
+            "warning" => "border-yellow-500",
+            _ => "border-gray-500"
+        };
+    }
+}
+
+@section Scripts {
+    <script>
+        const integrationId = '@integration?.Id';
+        
+        function testConnection(id) {
+            fetch(`/integrations/api/integrations/${id}/test`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Conexión exitosa');
+                    location.reload();
+                } else {
+                    alert('Error en la conexión');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al probar la conexión');
+            });
+        }
+
+        function syncIntegration(id) {
+            fetch(`/integrations/api/integrations/${id}/sync`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    syncType: 'full'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Sincronización iniciada');
+                    location.reload();
+                } else {
+                    alert('Error en la sincronización');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al sincronizar');
+            });
+        }
+
+        function activateIntegration(id) {
+            fetch(`/integrations/api/integrations/${id}/activate`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al activar la integración');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al activar la integración');
+            });
+        }
+
+        function deactivateIntegration(id) {
+            if (!confirm('¿Deseas desactivar esta integración?')) {
+                return;
+            }
+
+            fetch(`/integrations/api/integrations/${id}/deactivate`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al desactivar la integración');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al desactivar la integración');
+            });
+        }
+    </script>
+}
+

@@ -1,0 +1,285 @@
+@{
+    ViewData["Title"] = "Integraciones";
+    var catalog = ViewBag.Catalog as List<EmailAIReplyAssistant.Models.IntegrationCatalogModel> ?? new List<EmailAIReplyAssistant.Models.IntegrationCatalogModel>();
+    var integrations = ViewBag.Integrations as List<EmailAIReplyAssistant.Models.IntegrationModel> ?? new List<EmailAIReplyAssistant.Models.IntegrationModel>();
+}
+
+<div class="min-h-screen bg-gray-50">
+    <!-- Header Contextual con Breadcrumb -->
+
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
+        <!-- Header -->
+        <div class="mb-6 md:mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Integraciones</h1>
+            <p class="mt-1 md:mt-2 text-sm md:text-base text-gray-600">Conecta con otras herramientas y servicios</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="mb-6 bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                    <p class="text-red-700">@ViewBag.Error</p>
+                </div>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(ViewBag.Success))
+        {
+            <div class="mb-6 bg-green-50 border-l-4 border-green-400 p-4 rounded-r-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-green-600 mr-3"></i>
+                    <p class="text-green-700">@ViewBag.Success</p>
+                </div>
+            </div>
+        }
+
+        <!-- Active Integrations -->
+        @if (integrations.Any())
+        {
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Tus Integraciones</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach (var integration in integrations)
+                    {
+                        <div class="bg-white rounded-xl shadow-md p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-bold text-gray-900 mb-1">@integration.Name</h3>
+                                    <p class="text-sm text-gray-600">@integration.IntegrationType</p>
+                                </div>
+                                <span class="px-3 py-1 rounded text-sm @GetStatusColor(integration.Status)">
+                                    @integration.Status
+                                </span>
+                            </div>
+                            
+                            <div class="flex items-center gap-2 mb-4">
+                                @if (integration.IsActive)
+                                {
+                                    <button onclick="testConnection('@integration.Id')" 
+                                            class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                                        <i class="fas fa-plug mr-1"></i>Probar Conexión
+                                    </button>
+                                    <button onclick="syncIntegration('@integration.Id')" 
+                                            class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                                        <i class="fas fa-sync mr-1"></i>Sincronizar
+                                    </button>
+                                }
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <a asp-action="Details" asp-route-id="@integration.Id" 
+                                   class="flex-1 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-center">
+                                    Ver Detalles
+                                </a>
+                                @if (integration.IsActive)
+                                {
+                                    <button onclick="deactivateIntegration('@integration.Id')" 
+                                            class="px-3 py-2 text-sm bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors">
+                                        Desactivar
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button onclick="activateIntegration('@integration.Id')" 
+                                            class="px-3 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                                        Activar
+                                    </button>
+                                }
+                                <button onclick="deleteIntegration('@integration.Id')" 
+                                        class="px-3 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(integration.LastError))
+                            {
+                                <div class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                                    <p class="text-xs text-red-700">
+                                        <i class="fas fa-exclamation-circle mr-1"></i>@integration.LastError
+                                    </p>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Available Integrations Catalog -->
+        <div>
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Catálogo de Integraciones</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach (var item in catalog)
+                {
+                    var isConnected = integrations.Any(i => i.IntegrationType == item.Id && i.IsActive);
+                    
+                    <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow">
+                        <div class="flex items-center mb-4">
+                            <div class="w-16 h-16 @item.Color rounded-lg flex items-center justify-center mr-4">
+                                <i class="@item.Icon text-white text-2xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-bold text-gray-900">@item.Name</h3>
+                                <p class="text-sm text-gray-600">@item.Description</p>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <p class="text-sm font-medium text-gray-700 mb-2">Características:</p>
+                            <ul class="space-y-1">
+                                @foreach (var feature in item.Features)
+                                {
+                                    <li class="text-sm text-gray-600 flex items-center">
+                                        <i class="fas fa-check text-green-600 mr-2"></i>@feature
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+
+                        @if (isConnected)
+                        {
+                            <button disabled 
+                                    class="w-full px-4 py-2 bg-gray-300 text-gray-600 rounded-lg cursor-not-allowed">
+                                <i class="fas fa-check mr-2"></i>Conectado
+                            </button>
+                        }
+                        else
+                        {
+                            <a asp-action="OAuth" asp-route-integrationType="@item.Id" 
+                               class="block w-full px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-center">
+                                <i class="fas fa-plug mr-2"></i>Conectar
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "active" => "bg-green-100 text-green-800",
+            "inactive" => "bg-gray-100 text-gray-800",
+            "error" => "bg-red-100 text-red-800",
+            "pending" => "bg-yellow-100 text-yellow-800",
+            _ => "bg-gray-100 text-gray-800"
+        };
+    }
+}
+
+@section Scripts {
+    <script>
+        function activateIntegration(integrationId) {
+            fetch(`/integrations/api/integrations/${integrationId}/activate`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al activar la integración');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al activar la integración');
+            });
+        }
+
+        function deactivateIntegration(integrationId) {
+            if (!confirm('¿Deseas desactivar esta integración?')) {
+                return;
+            }
+
+            fetch(`/integrations/api/integrations/${integrationId}/deactivate`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al desactivar la integración');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al desactivar la integración');
+            });
+        }
+
+        function deleteIntegration(integrationId) {
+            if (!confirm('¿Estás seguro de que deseas eliminar esta integración?')) {
+                return;
+            }
+
+            fetch(`/integrations/api/integrations/${integrationId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al eliminar la integración');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al eliminar la integración');
+            });
+        }
+
+        function testConnection(integrationId) {
+            fetch(`/integrations/api/integrations/${integrationId}/test`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Conexión exitosa');
+                    location.reload();
+                } else {
+                    alert('Error en la conexión');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al probar la conexión');
+            });
+        }
+
+        function syncIntegration(integrationId) {
+            fetch(`/integrations/api/integrations/${integrationId}/sync`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    syncType: 'full'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Sincronización iniciada');
+                    location.reload();
+                } else {
+                    alert('Error en la sincronización');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al sincronizar');
+            });
+        }
+    </script>
+}
+

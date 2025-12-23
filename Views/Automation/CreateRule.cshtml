@@ -1,0 +1,410 @@
+@{
+    ViewData["Title"] = ViewBag.Rule != null ? "Editar Regla" : "Crear Regla";
+    var rule = ViewBag.Rule as EmailAIReplyAssistant.Models.AutomationRuleModel;
+}
+
+<div class="min-h-screen bg-gray-50 flex flex-col">
+ 
+    
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">@(rule != null ? "Editar Regla" : "Crear Nueva Regla")</h1>
+                    <p class="text-sm text-gray-600 mt-1">Editor visual de automatización</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="undoAction()" 
+                            class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            id="undoBtn" disabled>
+                        <i class="fas fa-undo mr-2"></i>Deshacer
+                    </button>
+                    <button onclick="redoAction()" 
+                            class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            id="redoBtn" disabled>
+                        <i class="fas fa-redo mr-2"></i>Rehacer
+                    </button>
+                    <button onclick="validateRule()" 
+                            class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors">
+                        <i class="fas fa-check-circle mr-2"></i>Validar
+                    </button>
+                    <button onclick="saveRule()" 
+                            class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium">
+                        <i class="fas fa-save mr-2"></i>Guardar
+                    </button>
+                    <a asp-action="Rules" 
+                       class="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Paleta Lateral: Componentes Drag & Drop -->
+        <aside class="w-64 bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0">
+            <div class="p-4">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Componentes</h2>
+                
+                <!-- Triggers -->
+                <div class="mb-6">
+                    <h3 class="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                        <i class="fas fa-bolt text-yellow-500 mr-2"></i>Triggers
+                    </h3>
+                    <div class="space-y-2">
+                        <div class="palette-item draggable" 
+                             draggable="true" 
+                             data-type="trigger" 
+                             data-trigger-type="email_received">
+                            <div class="flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg cursor-move hover:bg-blue-100 transition-colors">
+                                <i class="fas fa-inbox text-blue-600"></i>
+                                <span class="text-sm font-medium text-gray-900">Email Recibido</span>
+                            </div>
+                        </div>
+                        <div class="palette-item draggable" 
+                             draggable="true" 
+                             data-type="trigger" 
+                             data-trigger-type="email_read">
+                            <div class="flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg cursor-move hover:bg-blue-100 transition-colors">
+                                <i class="fas fa-envelope-open text-blue-600"></i>
+                                <span class="text-sm font-medium text-gray-900">Email Leído</span>
+                            </div>
+                        </div>
+                        <div class="palette-item draggable" 
+                             draggable="true" 
+                             data-type="trigger" 
+                             data-trigger-type="time_based">
+                            <div class="flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg cursor-move hover:bg-blue-100 transition-colors">
+                                <i class="fas fa-clock text-blue-600"></i>
+                                <span class="text-sm font-medium text-gray-900">Basado en Tiempo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Conditions -->
+                <div class="mb-6">
+                    <h3 class="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                        <i class="fas fa-filter text-purple-500 mr-2"></i>Condiciones
+                    </h3>
+                    <div class="space-y-2">
+                        <div class="palette-item draggable" 
+                             draggable="true" 
+                             data-type="condition">
+                            <div class="flex items-center gap-2 p-3 bg-purple-50 border border-purple-200 rounded-lg cursor-move hover:bg-purple-100 transition-colors">
+                                <i class="fas fa-filter text-purple-600"></i>
+                                <span class="text-sm font-medium text-gray-900">Condición</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="mb-6">
+                    <h3 class="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                        <i class="fas fa-cog text-green-500 mr-2"></i>Acciones
+                    </h3>
+                    <div class="space-y-2">
+                        <div class="palette-item draggable" 
+                             draggable="true" 
+                             data-type="action" 
+                             data-action-type="reply">
+                            <div class="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg cursor-move hover:bg-green-100 transition-colors">
+                                <i class="fas fa-reply text-green-600"></i>
+                                <span class="text-sm font-medium text-gray-900">Responder</span>
+                            </div>
+                        </div>
+                        <div class="palette-item draggable" 
+                             draggable="true" 
+                             data-type="action" 
+                             data-action-type="forward">
+                            <div class="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg cursor-move hover:bg-green-100 transition-colors">
+                                <i class="fas fa-share text-green-600"></i>
+                                <span class="text-sm font-medium text-gray-900">Reenviar</span>
+                            </div>
+                        </div>
+                        <div class="palette-item draggable" 
+                             draggable="true" 
+                             data-type="action" 
+                             data-action-type="mark_as_read">
+                            <div class="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg cursor-move hover:bg-green-100 transition-colors">
+                                <i class="fas fa-check text-green-600"></i>
+                                <span class="text-sm font-medium text-gray-900">Marcar Leído</span>
+                            </div>
+                        </div>
+                        <div class="palette-item draggable" 
+                             draggable="true" 
+                             data-type="action" 
+                             data-action-type="delete">
+                            <div class="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg cursor-move hover:bg-green-100 transition-colors">
+                                <i class="fas fa-trash text-green-600"></i>
+                                <span class="text-sm font-medium text-gray-900">Eliminar</span>
+                            </div>
+                        </div>
+                        <div class="palette-item draggable" 
+                             draggable="true" 
+                             data-type="action" 
+                             data-action-type="add_label">
+                            <div class="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg cursor-move hover:bg-green-100 transition-colors">
+                                <i class="fas fa-tag text-green-600"></i>
+                                <span class="text-sm font-medium text-gray-900">Agregar Etiqueta</span>
+                            </div>
+                        </div>
+                        <div class="palette-item draggable" 
+                             draggable="true" 
+                             data-type="action" 
+                             data-action-type="send_notification">
+                            <div class="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg cursor-move hover:bg-green-100 transition-colors">
+                                <i class="fas fa-bell text-green-600"></i>
+                                <span class="text-sm font-medium text-gray-900">Notificación</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Área de Trabajo: Editor Flowchart -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Toolbar del Editor -->
+            <div class="bg-white border-b border-gray-200 px-4 py-2 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <button onclick="zoomOut()" class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" title="Alejar">
+                        <i class="fas fa-search-minus"></i>
+                    </button>
+                    <span id="zoomLevel" class="text-sm text-gray-600 font-medium">100%</span>
+                    <button onclick="zoomIn()" class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" title="Acercar">
+                        <i class="fas fa-search-plus"></i>
+                    </button>
+                    <button onclick="resetZoom()" class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" title="Resetear zoom">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="togglePreview()" class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fas fa-eye mr-2"></i>Vista Previa
+                    </button>
+                    <button onclick="clearCanvas()" class="px-3 py-1.5 text-sm border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition-colors">
+                        <i class="fas fa-trash mr-2"></i>Limpiar
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Canvas del Flowchart -->
+            <div id="flowchartCanvas" class="flex-1 relative overflow-hidden bg-gray-100">
+                <svg id="connectionsLayer" class="absolute inset-0 pointer-events-none z-10"></svg>
+                <div id="nodesContainer" class="absolute inset-0 z-20"></div>
+                
+                <!-- Grid Background -->
+                <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(rgba(0,0,0,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.1) 1px, transparent 1px); background-size: 20px 20px;"></div>
+                
+                <!-- Empty State -->
+                <div id="emptyState" class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center">
+                        <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-project-diagram text-4xl text-gray-400"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">Comienza a construir tu regla</h3>
+                        <p class="text-gray-600 mb-4">Arrastra componentes desde la paleta al área de trabajo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Derecho: Configuración Contextual -->
+        <aside id="configPanel" class="w-80 bg-white border-l border-gray-200 overflow-y-auto hidden">
+            <div class="p-4">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-gray-900">Configuración</h2>
+                    <button onclick="closeConfigPanel()" class="p-2 text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <!-- Información Básica -->
+                <div id="basicInfoSection" class="mb-6">
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">Información Básica</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Nombre de la Regla</label>
+                            <input type="text" id="ruleName" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
+                                   placeholder="Ej: Responder emails importantes">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Descripción</label>
+                            <textarea id="ruleDescription" rows="3"
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
+                                      placeholder="Describe qué hace esta regla..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Prioridad</label>
+                            <input type="number" id="rulePriority" min="0" max="100" value="0"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Configuración del Nodo Seleccionado -->
+                <div id="nodeConfigSection" class="hidden">
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">Configurar Nodo</h3>
+                    <div id="nodeConfigContent">
+                        <!-- La configuración específica del nodo se cargará aquí -->
+                    </div>
+                </div>
+                
+                <!-- Previsualización -->
+                <div id="previewSection" class="mt-6 border-t border-gray-200 pt-6">
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">Vista Previa</h3>
+                    <div id="previewContent" class="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
+                        <p class="text-center text-gray-400">La vista previa aparecerá aquí</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- Librerías -->
+<script src="https://cdn.jsdelivr.net/npm/jsplumb@2.15.6/dist/js/jsplumb.min.js"></script>
+
+@section Scripts {
+    <!-- SignalR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.0/signalr.min.js"></script>
+    <script src="~/js/flowchart-editor.js" asp-append-version="true"></script>
+    <script src="~/js/rule-editor-realtime.js" asp-append-version="true"></script>
+    <script>
+        @if (rule != null)
+        {
+            <text>
+            window.ruleData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(rule));
+            </text>
+        }
+        
+        // Exponer funciones globales para el editor en tiempo real
+        window.getRuleData = function() {
+            if (typeof buildRule === 'function') {
+                return buildRule();
+            }
+            return null;
+        };
+        
+        window.loadRule = function(ruleData) {
+            if (typeof loadRule === 'function') {
+                loadRule(ruleData);
+            }
+        };
+    </script>
+}
+
+<style>
+    #flowchartCanvas {
+        cursor: grab;
+    }
+    
+    #flowchartCanvas.panning {
+        cursor: grabbing;
+    }
+    
+    .flowchart-node {
+        position: absolute;
+        min-width: 200px;
+        background: white;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 12px;
+        cursor: move;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: all 0.2s ease;
+    }
+    
+    .flowchart-node:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transform: translateY(-2px);
+    }
+    
+    .flowchart-node.selected {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    .flowchart-node.invalid {
+        border-color: #ef4444;
+        background-color: #fef2f2;
+    }
+    
+    .flowchart-node.trigger {
+        border-left: 4px solid #3b82f6;
+    }
+    
+    .flowchart-node.condition {
+        border-left: 4px solid #a855f7;
+    }
+    
+    .flowchart-node.action {
+        border-left: 4px solid #10b981;
+    }
+    
+    .node-header {
+        display: flex;
+        items-center;
+        justify-between;
+        margin-bottom: 8px;
+    }
+    
+    .node-title {
+        font-weight: 600;
+        font-size: 14px;
+        color: #111827;
+    }
+    
+    .node-connector {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: white;
+        border: 2px solid #2563eb;
+        cursor: crosshair;
+        position: absolute;
+    }
+    
+    .node-connector.source {
+        bottom: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    
+    .node-connector.target {
+        top: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    
+    .jtk-connector {
+        stroke: #2563eb;
+        stroke-width: 2;
+    }
+    
+    .jtk-endpoint {
+        fill: #2563eb;
+    }
+    
+    .jtk-overlay {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 4px;
+        padding: 2px 6px;
+        font-size: 11px;
+    }
+    
+    .palette-item.dragging {
+        opacity: 0.5;
+    }
+    
+    #connectionsLayer {
+        pointer-events: stroke;
+    }
+</style>

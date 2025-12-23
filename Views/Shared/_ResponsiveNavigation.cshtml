@@ -1,0 +1,175 @@
+@{
+    var isAuthenticated = !string.IsNullOrEmpty(Context.Session.GetString("UserId"));
+    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+}
+
+<!-- Desktop Sidebar (> 1024px) -->
+<aside id="desktopSidebar" class="hidden lg:flex fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200 shadow-lg z-40 flex-col sidebar-desktop transition-all duration-300">
+    <div class="flex flex-col h-full">
+        <!-- Logo y Toggle -->
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+            <div class="flex items-center space-x-3" id="desktopLogoContainer">
+                <i class="fas fa-robot text-primary-600 text-2xl"></i>
+                <span class="font-bold text-xl text-gray-900" id="desktopLogoText">Email AI</span>
+            </div>
+            <button id="desktopSidebarToggle" class="p-2 rounded-lg hover:bg-gray-100 transition-colors" title="Colapsar/Expandir menú">
+                <i class="fas fa-bars text-gray-600"></i>
+            </button>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto p-4 space-y-2" id="desktopNav">
+            @await Html.PartialAsync("_MenuItems")
+        </nav>
+        
+        <!-- User Profile -->
+        @if (isAuthenticated)
+        {
+            <div class="p-4 border-t border-gray-200" id="desktopUserProfile">
+                <div class="flex items-center space-x-3 mb-3" id="desktopUserInfo">
+                    <div class="w-10 h-10 rounded-full bg-primary-600 flex items-center justify-center text-white font-bold flex-shrink-0">
+                        @(Context.Session.GetString("UserEmail")?.Substring(0, 1).ToUpper() ?? "U")
+                    </div>
+                    <div class="flex-1 min-w-0" id="desktopUserDetails">
+                        <p class="text-sm font-medium text-gray-900 truncate">@(Context.Session.GetString("UserEmail") ?? "Usuario")</p>
+                        <p class="text-xs text-gray-500">Plan: @(Context.Session.GetString("CurrentPlan") ?? "Free")</p>
+                    </div>
+                </div>
+                <a href="/auth/logout" 
+                   class="flex items-center space-x-3 p-3 rounded-lg text-red-600 hover:bg-red-50 transition-colors" id="desktopLogoutLink">
+                    <i class="fas fa-sign-out-alt w-5"></i>
+                    <span>Cerrar Sesión</span>
+                </a>
+            </div>
+        }
+    </div>
+</aside>
+
+<!-- Tablet Sidebar Colapsable (768px - 1024px) -->
+<aside id="tabletSidebar" class="hidden md:flex lg:hidden fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200 shadow-lg z-40 transform transition-transform duration-300 -translate-x-full" data-collapsed="true">
+    <div class="flex flex-col h-full w-full">
+        <!-- Logo y Toggle -->
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-robot text-primary-600 text-2xl"></i>
+                <span class="font-bold text-xl text-gray-900">Email AI</span>
+            </div>
+            <button onclick="toggleTabletSidebar()" class="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+                <i class="fas fa-times text-gray-600"></i>
+            </button>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto p-4 space-y-2">
+            @await Html.PartialAsync("_MenuItems")
+        </nav>
+        
+        @if (isAuthenticated)
+        {
+            <div class="p-4 border-t border-gray-200">
+                <a href="/auth/logout" class="flex items-center space-x-3 p-3 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                    <i class="fas fa-sign-out-alt w-5"></i>
+                    <span>Cerrar Sesión</span>
+                </a>
+            </div>
+        }
+    </div>
+</aside>
+
+<!-- Tablet Hamburger Button -->
+<button id="tabletMenuButton" onclick="toggleTabletSidebar()" 
+        class="hidden md:flex lg:hidden fixed top-4 left-4 z-50 p-3 bg-white rounded-lg shadow-lg hover:bg-gray-50 transition-colors">
+    <i class="fas fa-bars text-gray-700 text-xl"></i>
+</button>
+
+<!-- Tablet Overlay -->
+<div id="tabletOverlay" onclick="toggleTabletSidebar()" 
+     class="hidden md:block lg:hidden fixed inset-0 bg-black bg-opacity-50 z-30 transition-opacity opacity-0 pointer-events-none"></div>
+
+<!-- Mobile Bottom Navigation (< 768px) -->
+<nav id="mobileBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50">
+    <div class="flex items-center justify-around h-16">
+        <a href="/home/dashboard" 
+           class="flex flex-col items-center justify-center flex-1 h-full @(currentAction == "Dashboard" ? "text-primary-600" : "text-gray-600") transition-colors">
+            <i class="fas fa-tachometer-alt text-xl mb-1"></i>
+            <span class="text-xs font-medium">Dashboard</span>
+        </a>
+        <a href="/email/inbox" 
+           class="flex flex-col items-center justify-center flex-1 h-full @(currentAction == "Inbox" ? "text-primary-600" : "text-gray-600") transition-colors">
+            <i class="fas fa-inbox text-xl mb-1"></i>
+            <span class="text-xs font-medium">Bandeja</span>
+        </a>
+        <button onclick="openMobileDrawer()" 
+                class="flex flex-col items-center justify-center flex-1 h-full text-gray-600 transition-colors">
+            <i class="fas fa-bars text-xl mb-1"></i>
+            <span class="text-xs font-medium">Menú</span>
+        </button>
+        <a href="/analytics" 
+           class="flex flex-col items-center justify-center flex-1 h-full @(currentController == "Analytics" ? "text-primary-600" : "text-gray-600") transition-colors">
+            <i class="fas fa-chart-line text-xl mb-1"></i>
+            <span class="text-xs font-medium">Analíticas</span>
+        </a>
+        <a href="/settings" 
+           class="flex flex-col items-center justify-center flex-1 h-full @(currentController == "Settings" ? "text-primary-600" : "text-gray-600") transition-colors">
+            <i class="fas fa-cog text-xl mb-1"></i>
+            <span class="text-xs font-medium">Config</span>
+        </a>
+    </div>
+</nav>
+
+<!-- Mobile Drawer (< 768px) -->
+<div id="mobileDrawer" class="md:hidden fixed inset-y-0 left-0 w-80 bg-white shadow-xl z-50 transform transition-transform duration-300 -translate-x-full">
+    <div class="flex flex-col h-full">
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-primary-600 to-primary-700 text-white">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-robot text-2xl"></i>
+                <span class="font-bold text-xl">Email AI</span>
+            </div>
+            <button onclick="closeMobileDrawer()" class="p-2 rounded-lg hover:bg-white hover:bg-opacity-20 transition-colors">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- User Profile -->
+        @if (isAuthenticated)
+        {
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-full bg-white text-primary-600 flex items-center justify-center font-bold text-lg border-2 border-primary-600">
+                        @(Context.Session.GetString("UserEmail")?.Substring(0, 1).ToUpper() ?? "U")
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-gray-900 truncate">@(Context.Session.GetString("UserEmail") ?? "Usuario")</p>
+                        <p class="text-xs text-gray-500">Plan: @(Context.Session.GetString("CurrentPlan") ?? "Free")</p>
+                    </div>
+                </div>
+            </div>
+        }
+        
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto p-4 space-y-2">
+            @{
+                ViewBag.OnClick = "closeMobileDrawer()";
+            }
+            @await Html.PartialAsync("_MenuItems")
+        </nav>
+        
+        <!-- Footer -->
+        @if (isAuthenticated)
+        {
+            <div class="p-4 border-t border-gray-200">
+                <a href="/auth/logout" onclick="closeMobileDrawer()" class="flex items-center space-x-3 p-3 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                    <i class="fas fa-sign-out-alt w-5"></i>
+                    <span>Cerrar Sesión</span>
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Mobile Drawer Overlay -->
+<div id="mobileDrawerOverlay" onclick="closeMobileDrawer()" 
+     class="md:hidden fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity opacity-0 pointer-events-none"></div>
+

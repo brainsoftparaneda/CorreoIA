@@ -1,0 +1,319 @@
+@{
+    ViewData["Title"] = "Detalles del Modelo";
+    var model = ViewBag.Model as EmailAIReplyAssistant.Models.AIModelModel;
+    var versions = ViewBag.Versions as List<EmailAIReplyAssistant.Models.ModelVersionModel> ?? new List<EmailAIReplyAssistant.Models.ModelVersionModel>();
+}
+
+@if (model == null)
+{
+    <div class="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div class="text-center">
+            <p class="text-gray-600">Modelo no encontrado</p>
+            <a asp-action="Models" class="text-primary-600 hover:underline">Volver a modelos</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="min-h-screen bg-gray-50">
+
+        
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
+            <!-- Header -->
+            <div class="mb-6 md:mb-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-gray-900">@(model.Name)</h1>
+                        <p class="mt-1 md:mt-2 text-sm md:text-base text-gray-600">@(model.Description)</p>
+                    </div>
+                    <a asp-action="Models" 
+                       class="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>Volver
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Main Content -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Training Section -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h2 class="text-xl font-bold text-gray-900 mb-4">Entrenamiento</h2>
+                        
+                        <div class="mb-4">
+                            <p class="text-sm text-gray-600 mb-2">Datos de entrenamiento: <strong>@(model.TrainingDataCount)</strong></p>
+                            @if (model.TrainingDataCount < 10)
+                            {
+                                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg mb-4">
+                                    <p class="text-sm text-yellow-700">Se necesitan al menos 10 ejemplos para entrenar el modelo</p>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <button onclick="addTrainingData()" 
+                                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-plus mr-2"></i>Agregar Datos
+                            </button>
+                            @if (model.TrainingDataCount >= 10 && model.Status != "training")
+                            {
+                                <button onclick="startTraining()" 
+                                        class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                                    <i class="fas fa-play mr-2"></i>Iniciar Entrenamiento
+                                </button>
+                            }
+                        </div>
+
+                        <!-- Training Progress -->
+                        <div id="trainingProgress" class="mt-6 hidden">
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-gray-700" id="progressStatus">Preparando...</span>
+                                    <span class="text-sm text-gray-600" id="progressPercent">0%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div id="progressBar" class="bg-primary-600 h-2 rounded-full transition-all" style="width: 0%"></div>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-2" id="progressMessage"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Versions Section -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h2 class="text-xl font-bold text-gray-900 mb-4">Versiones</h2>
+                        <div class="space-y-4">
+                            @foreach (var version in versions)
+                            {
+                                <div class="border border-gray-200 rounded-lg p-4 @(version.IsActive ? "bg-green-50" : "")">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div>
+                                            <span class="font-semibold text-gray-900">Versión @version.VersionNumber</span>
+                                            @if (version.IsActive)
+                                            {
+                                                <span class="ml-2 text-xs px-2 py-1 rounded bg-green-100 text-green-800">Activa</span>
+                                            }
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            @if (version.Status == "trained" && !version.IsActive)
+                                            {
+                                                <button onclick="deployVersion(@version.VersionNumber)" 
+                                                        class="px-3 py-1 text-sm bg-primary-600 text-white rounded-lg hover:bg-primary-700">
+                                                    Desplegar
+                                                </button>
+                                            }
+                                            @if (version.Status == "trained")
+                                            {
+                                                <button onclick="evaluateVersion(@version.VersionNumber)" 
+                                                        class="px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
+                                                    Evaluar
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                    @if (version.Metrics != null)
+                                    {
+                                        <div class="grid grid-cols-4 gap-4 text-sm mt-3">
+                                            <div>
+                                                <p class="text-gray-600">Precisión</p>
+                                                <p class="font-semibold">@($"{version.Metrics.Accuracy:P1}")</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-gray-600">Recall</p>
+                                                <p class="font-semibold">@($"{version.Metrics.Recall:P1}")</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-gray-600">F1 Score</p>
+                                                <p class="font-semibold">@($"{version.Metrics.F1Score:F2}")</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-gray-600">Estado</p>
+                                                <p class="font-semibold">@version.Status</p>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="space-y-6">
+                    <!-- Model Info -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Información</h3>
+                        <div class="space-y-3 text-sm">
+                            <div>
+                                <p class="text-gray-600">Tipo</p>
+                                <p class="font-semibold text-gray-900">@(model.ModelType)</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-600">Estado</p>
+                                <p class="font-semibold text-gray-900">@(model.Status)</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-600">Versión Actual</p>
+                                <p class="font-semibold text-gray-900">v@(model.CurrentVersion)</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-600">Creado</p>
+                                <p class="font-semibold text-gray-900">@(model.CreatedAt.ToString("dd/MM/yyyy"))</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics -->
+                    @if (model.Metrics != null)
+                    {
+                        <div class="bg-white rounded-xl shadow-md p-6">
+                            <h3 class="text-lg font-bold text-gray-900 mb-4">Métricas</h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm text-gray-600">Precisión</span>
+                                        <span class="text-sm font-semibold">@($"{model.Metrics.Accuracy:P1}")</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-blue-600 h-2 rounded-full" style="width: @($"{model.Metrics.Accuracy:P0}")"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm text-gray-600">F1 Score</span>
+                                        <span class="text-sm font-semibold">@($"{model.Metrics.F1Score:F2}")</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-green-600 h-2 rounded-full" style="width: @($"{model.Metrics.F1Score:P0}")"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        const modelId = '@(model?.Id)';
+        
+        function addTrainingData() {
+            // Implementar modal para agregar datos de entrenamiento
+            alert('Funcionalidad de agregar datos de entrenamiento próximamente');
+        }
+
+        function startTraining() {
+            if (!confirm('¿Deseas iniciar el entrenamiento del modelo? Esto puede tomar varios minutos.')) {
+                return;
+            }
+
+            fetch(`/ai/api/models/${modelId}/train`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    trainingParameters: {
+                        epochs: 10,
+                        learningRate: 0.001
+                    }
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('trainingProgress').classList.remove('hidden');
+                    pollTrainingProgress();
+                } else {
+                    alert('Error: ' + (data.error || 'Error desconocido'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al iniciar el entrenamiento');
+            });
+        }
+
+        function pollTrainingProgress() {
+            const interval = setInterval(() => {
+                fetch(`/ai/api/models/${modelId}/training-progress`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success && data.progress) {
+                            const progress = data.progress;
+                            document.getElementById('progressStatus').textContent = progress.message || progress.status;
+                            const percent = progress.totalSamples > 0 
+                                ? Math.round((progress.processedSamples / progress.totalSamples) * 100)
+                                : 0;
+                            document.getElementById('progressPercent').textContent = percent + '%';
+                            document.getElementById('progressBar').style.width = percent + '%';
+                            document.getElementById('progressMessage').textContent = 
+                                `Época ${progress.currentEpoch || 0}/${progress.totalEpochs || 0}`;
+
+                            if (progress.status === 'completed' || progress.status === 'failed') {
+                                clearInterval(interval);
+                                if (progress.status === 'completed') {
+                                    location.reload();
+                                }
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        clearInterval(interval);
+                    });
+            }, 2000);
+        }
+
+        function deployVersion(versionNumber) {
+            if (!confirm(`¿Deseas desplegar la versión ${versionNumber}?`)) {
+                return;
+            }
+
+            fetch(`/ai/api/models/${modelId}/versions/${versionNumber}/deploy`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al desplegar la versión');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al desplegar la versión');
+            });
+        }
+
+        function evaluateVersion(versionNumber) {
+            fetch(`/ai/api/models/${modelId}/versions/${versionNumber}/evaluate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.metrics) {
+                    alert(`Métricas:\nPrecisión: ${(data.metrics.accuracy * 100).toFixed(1)}%\nF1 Score: ${data.metrics.f1Score.toFixed(2)}`);
+                    location.reload();
+                } else {
+                    alert('Error al evaluar la versión');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al evaluar la versión');
+            });
+        }
+    </script>
+}
+

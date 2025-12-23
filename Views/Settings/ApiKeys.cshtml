@@ -1,0 +1,414 @@
+@{
+    ViewData["Title"] = "API Keys - Configuración";
+    var apiKeys = ViewBag.ApiKeys as List<EmailAIReplyAssistant.Data.Models.ApiKey> ?? new List<EmailAIReplyAssistant.Data.Models.ApiKey>();
+    var userEmail = ViewBag.UserEmail as string ?? string.Empty;
+}
+
+<div class="min-h-screen bg-gray-50">
+
+    
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <a href="/settings" class="mr-4 text-white hover:text-primary-100 transition-colors">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </a>
+                    <div class="bg-white bg-opacity-20 rounded-xl p-3 mr-4">
+                        <i class="fas fa-key text-2xl text-primary-100"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white">API Keys</h1>
+                        <p class="text-primary-100 text-sm">Gestiona tus claves API y planes</p>
+                    </div>
+                </div>
+                <button onclick="showPlanSelectionModal()" class="px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-lg text-sm font-medium text-primary-100 hover:text-primary-50 transition-all">
+                    <i class="fas fa-plus mr-2"></i>Comprar Nueva Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+        {
+            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+                <i class="fas fa-exclamation-circle mr-2"></i>@ViewBag.Error
+            </div>
+        }
+
+        <!-- Lista de API Keys -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900">Tus API Keys</h2>
+                <p class="text-sm text-gray-600 mt-1">Gestiona y monitorea el uso de tus claves API</p>
+            </div>
+
+            @if (apiKeys.Any())
+            {
+                <div class="divide-y divide-gray-200">
+                    @foreach (var key in apiKeys)
+                    {
+                        <div class="px-6 py-4 hover:bg-gray-50 transition-colors">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <code class="px-3 py-1 bg-gray-100 rounded-lg text-sm font-mono text-gray-800">@key.Key</code>
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full @(key.IsActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800")">
+                                            @(key.IsActive ? "Activa" : "Inactiva")
+                                        </span>
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                                            @(key.KeyType == "demo" ? "Demo" : key.KeyType == "standard" ? "Pro" : key.KeyType)
+                                        </span>
+                                    </div>
+                                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-3 text-sm text-gray-600">
+                                        <div>
+                                            <span class="font-medium">Créditos:</span>
+                                            <span class="ml-1">@(key.CreditsUsed) / @(key.CreditsTotal)</span>
+                                        </div>
+                                        <div>
+                                            <span class="font-medium">Expira:</span>
+                                            <span class="ml-1">@key.ExpirationDate.ToString("dd/MM/yyyy")</span>
+                                        </div>
+                                        <div>
+                                            <span class="font-medium">Creada:</span>
+                                            <span class="ml-1">@key.CreatedAt.ToString("dd/MM/yyyy")</span>
+                                        </div>
+                                        @if (key.KeyType == "demo")
+                                        {
+                                            <div>
+                                                <span class="font-medium">Sugerencias IA:</span>
+                                                <span class="ml-1">@key.AiSuggestionsUsed / 100</span>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="copyApiKey('@key.Key')" class="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors">
+                                        <i class="fas fa-copy mr-1"></i>Copiar
+                                    </button>
+                                    @if (key.KeyType != "demo" && key.IsActive)
+                                    {
+                                        <button onclick="upgradeKey('@key.Id')" class="px-3 py-2 text-sm bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                                            <i class="fas fa-arrow-up mr-1"></i>Upgrade
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="px-6 py-12 text-center">
+                    <i class="fas fa-key text-4xl text-gray-400 mb-4"></i>
+                    <p class="text-gray-600 mb-4">No tienes API Keys aún</p>
+                    <button onclick="showPlanSelectionModal()" class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Comprar tu Primera Key
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Selección de Planes -->
+<div id="planSelectionModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white p-6 rounded-t-2xl">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold">Seleccionar Plan</h2>
+                    <p class="text-primary-100 mt-1">Elige el plan que mejor se adapte a tus necesidades</p>
+                </div>
+                <button onclick="hidePlanSelectionModal()" class="text-white hover:text-gray-200 transition-colors">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenido -->
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <!-- Plan Free -->
+                <div onclick="selectPlan('free')" class="plan-option border-2 border-gray-200 rounded-xl p-6 cursor-pointer hover:border-primary-500 hover:bg-primary-50 transition-all">
+                    <div class="text-center mb-4">
+                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-gift text-gray-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900">Free</h3>
+                        <div class="mt-2">
+                            <span class="text-3xl font-bold text-gray-900">$0</span>
+                            <span class="text-gray-600">/mes</span>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            <span>500 requests/mes</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            <span>IA básica</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            <span>Soporte por email</span>
+                        </li>
+                    </ul>
+                    <button class="w-full mt-4 px-4 py-2 border-2 border-gray-300 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition-colors font-medium">
+                        Seleccionar
+                    </button>
+                </div>
+
+                <!-- Plan Pro -->
+                <div onclick="selectPlan('pro')" class="plan-option border-2 border-primary-500 rounded-xl p-6 cursor-pointer bg-primary-50 transition-all relative">
+                    <div class="absolute top-0 right-0 bg-primary-600 text-white px-3 py-1 rounded-bl-lg rounded-tr-xl text-xs font-semibold">
+                        Recomendado
+                    </div>
+                    <div class="text-center mb-4">
+                        <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-star text-primary-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900">Pro</h3>
+                        <div class="mt-2">
+                            <span class="text-3xl font-bold text-gray-900">$19</span>
+                            <span class="text-gray-600">/mes</span>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-primary-500"></i>
+                            <span>10K requests/mes</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-primary-500"></i>
+                            <span>IA completa</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-primary-500"></i>
+                            <span>Soporte prioritario</span>
+                        </li>
+                    </ul>
+                    <button class="w-full mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium">
+                        Seleccionar
+                    </button>
+                </div>
+
+                <!-- Plan Business -->
+                <div onclick="selectPlan('business')" class="plan-option border-2 border-gray-200 rounded-xl p-6 cursor-pointer hover:border-purple-500 hover:bg-purple-50 transition-all">
+                    <div class="text-center mb-4">
+                        <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-building text-purple-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900">Business</h3>
+                        <div class="mt-2">
+                            <span class="text-3xl font-bold text-gray-900">$49</span>
+                            <span class="text-gray-600">/mes</span>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-purple-500"></i>
+                            <span>100K requests/mes</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-purple-500"></i>
+                            <span>Custom endpoints</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-purple-500"></i>
+                            <span>Soporte 24/7</span>
+                        </li>
+                    </ul>
+                    <button class="w-full mt-4 px-4 py-2 border-2 border-purple-300 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors font-medium">
+                        Seleccionar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Método de Pago -->
+<div id="paymentMethodModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full">
+        <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-900 mb-4">Seleccionar Método de Pago</h3>
+            <div class="space-y-4">
+                <button onclick="selectPaymentMethod('card')" class="w-full p-4 border-2 border-gray-200 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition-all text-left">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-credit-card text-primary-600 text-2xl"></i>
+                            <div>
+                                <p class="font-semibold text-gray-900">Pago con Tarjeta</p>
+                                <p class="text-sm text-gray-600">Stripe Checkout</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </button>
+                <button onclick="selectPaymentMethod('invoice')" class="w-full p-4 border-2 border-gray-200 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition-all text-left">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-file-invoice text-primary-600 text-2xl"></i>
+                            <div>
+                                <p class="font-semibold text-gray-900">Invoice Empresa</p>
+                                <p class="text-sm text-gray-600">Generar PO/Invoice</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </button>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button onclick="hidePaymentMethodModal()" class="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedPlan = null;
+
+    function showPlanSelectionModal() {
+        document.getElementById('planSelectionModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function hidePlanSelectionModal() {
+        document.getElementById('planSelectionModal').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    function selectPlan(plan) {
+        selectedPlan = plan;
+        // Remover selección anterior
+        document.querySelectorAll('.plan-option').forEach(el => {
+            el.classList.remove('border-primary-500', 'bg-primary-50');
+            el.classList.add('border-gray-200');
+        });
+        // Marcar como seleccionado
+        event.currentTarget.classList.remove('border-gray-200');
+        event.currentTarget.classList.add('border-primary-500', 'bg-primary-50');
+        
+        // Si es Free, activar directamente
+        if (plan === 'free') {
+            activateFreePlan();
+        } else {
+            // Mostrar modal de método de pago
+            hidePlanSelectionModal();
+            showPaymentMethodModal();
+        }
+    }
+
+    function showPaymentMethodModal() {
+        document.getElementById('paymentMethodModal').classList.remove('hidden');
+    }
+
+    function hidePaymentMethodModal() {
+        document.getElementById('paymentMethodModal').classList.add('hidden');
+    }
+
+    function selectPaymentMethod(method) {
+        if (method === 'card') {
+            // Redirigir a Stripe Checkout
+            window.location.href = `/purchase/plans?plan=${selectedPlan}&method=card`;
+        } else if (method === 'invoice') {
+            // Mostrar formulario de invoice
+            showInvoiceForm();
+        }
+    }
+
+    async function activateFreePlan() {
+        try {
+            const response = await fetch('/settings/api-keys/activate-free', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                }
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Plan Free activado exitosamente');
+                window.location.reload();
+            } else {
+                alert('Error: ' + (data.error || 'Error desconocido'));
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error al activar plan Free');
+        }
+    }
+
+    async function showInvoiceForm() {
+        const company = prompt('Nombre de la empresa:');
+        if (!company) return;
+        
+        const contactName = prompt('Nombre de contacto:');
+        if (!contactName) return;
+        
+        const contactEmail = prompt('Email de contacto:');
+        if (!contactEmail) return;
+        
+        const notes = prompt('Notas adicionales (opcional):') || '';
+        
+        try {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+            const response = await fetch('/settings/api-keys/request-invoice', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({
+                    plan: selectedPlan,
+                    company: company,
+                    contactName: contactName,
+                    contactEmail: contactEmail,
+                    notes: notes
+                })
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                alert(data.message);
+                hidePaymentMethodModal();
+                hidePlanSelectionModal();
+            } else {
+                alert('Error: ' + (data.error || 'Error desconocido'));
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error procesando solicitud de invoice');
+        }
+    }
+
+    function copyApiKey(key) {
+        navigator.clipboard.writeText(key).then(() => {
+            alert('API Key copiada al portapapeles');
+        });
+    }
+
+    function upgradeKey(keyId) {
+        showPlanSelectionModal();
+    }
+</script>
+
+<style>
+    .plan-option.selected {
+        border-color: #3b82f6;
+        background-color: #eff6ff;
+    }
+</style>
+

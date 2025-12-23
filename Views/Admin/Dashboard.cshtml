@@ -1,0 +1,220 @@
+@{
+    ViewData["Title"] = "Dashboard - Administración";
+    Layout = "_AdminLayout";
+}
+
+<div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="bg-white bg-opacity-20 rounded-xl p-3 mr-4">
+                        <i class="fas fa-tachometer-alt text-2xl text-primary-100"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">Panel de Administración</h1>
+                        <p class="text-primary-100 text-sm">Gestión de API Keys, Clientes y Pagos</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="/" class="px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-lg text-sm font-medium text-primary-100 hover:text-primary-50 transition-all">
+                        <i class="fas fa-home mr-2"></i>Inicio
+                    </a>
+                    <a href="/admin/logout" class="px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-lg text-sm font-medium text-primary-100 hover:text-primary-50 transition-all">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Salir
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex space-x-8">
+                <a href="/admin/dashboard" class="border-b-2 border-primary-600 text-primary-600 py-4 px-1 text-sm font-medium">
+                    <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                </a>
+                <a href="/admin/api-keys" class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 py-4 px-1 text-sm font-medium">
+                    <i class="fas fa-key mr-2"></i>API Keys
+                </a>
+                <a href="/admin/customers" class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 py-4 px-1 text-sm font-medium">
+                    <i class="fas fa-users mr-2"></i>Clientes
+                </a>
+                <a href="/admin/purchases" class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 py-4 px-1 text-sm font-medium">
+                    <i class="fas fa-shopping-cart mr-2"></i>Pagos
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        @if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg mb-6">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                    <div class="text-red-700">@ViewBag.Error</div>
+                </div>
+            </div>
+        }
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total API Keys</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">@(ViewBag.Stats?.TotalApiKeys ?? 0)</p>
+                    </div>
+                    <div class="bg-blue-100 rounded-full p-3">
+                        <i class="fas fa-key text-blue-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span class="text-green-600 font-medium">@(ViewBag.Stats?.ActiveApiKeys ?? 0) activas</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Clientes</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">@(ViewBag.Stats?.TotalCustomers ?? 0)</p>
+                    </div>
+                    <div class="bg-green-100 rounded-full p-3">
+                        <i class="fas fa-users text-green-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-purple-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Compras</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">@(ViewBag.Stats?.TotalPurchases ?? 0)</p>
+                    </div>
+                    <div class="bg-purple-100 rounded-full p-3">
+                        <i class="fas fa-shopping-cart text-purple-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span class="text-green-600 font-medium">@(ViewBag.Stats?.CompletedPurchases ?? 0) completadas</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-yellow-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Ingresos Totales</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">$@(ViewBag.Stats?.TotalRevenue?.ToString("N2") ?? "0.00")</p>
+                    </div>
+                    <div class="bg-yellow-100 rounded-full p-3">
+                        <i class="fas fa-dollar-sign text-yellow-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <a href="/admin/api-keys" class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow border border-gray-200">
+                <div class="flex items-center">
+                    <div class="bg-blue-100 rounded-lg p-3 mr-4">
+                        <i class="fas fa-key text-blue-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Gestionar API Keys</h3>
+                        <p class="text-sm text-gray-600">Crear, editar y eliminar API Keys</p>
+                    </div>
+                </div>
+            </a>
+
+            <a href="/admin/customers" class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow border border-gray-200">
+                <div class="flex items-center">
+                    <div class="bg-green-100 rounded-lg p-3 mr-4">
+                        <i class="fas fa-users text-green-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Gestionar Clientes</h3>
+                        <p class="text-sm text-gray-600">Ver y editar información de clientes</p>
+                    </div>
+                </div>
+            </a>
+
+            <a href="/admin/purchases" class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow border border-gray-200">
+                <div class="flex items-center">
+                    <div class="bg-purple-100 rounded-lg p-3 mr-4">
+                        <i class="fas fa-shopping-cart text-purple-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Gestionar Pagos</h3>
+                        <p class="text-sm text-gray-600">Ver y actualizar estado de compras</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-clock mr-2 text-primary-600"></i>
+                Actividad Reciente
+            </h2>
+            <div id="recentActivity" class="text-center text-gray-500 py-8">
+                <i class="fas fa-spinner fa-spin mr-2"></i>Cargando...
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Cargar estadísticas y actividad reciente
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/admin/api/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Actualizar actividad reciente
+                    const activityDiv = document.getElementById('recentActivity');
+                    if (data.stats.recentPurchases && data.stats.recentPurchases.length > 0) {
+                        activityDiv.innerHTML = data.stats.recentPurchases.map(p => {
+                            const statusClass = p.paymentStatus === 'completed' ? 'green' : 'yellow';
+                            const statusIcon = p.paymentStatus === 'completed' ? 'check' : 'clock';
+                            const date = new Date(p.createdAt).toLocaleString('es-ES');
+                            return `
+                            <div class="flex items-center justify-between py-3 border-b border-gray-200">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-${statusClass}-100 rounded-full flex items-center justify-center mr-3">
+                                        <i class="fas fa-${statusIcon} text-${statusClass}-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900">Compra ${p.planType}</p>
+                                        <p class="text-sm text-gray-600">${date}</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-gray-900">$${parseFloat(p.amount).toFixed(2)}</p>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-${statusClass}-100 text-${statusClass}-800">
+                                        ${p.paymentStatus}
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                        }).join('');
+                    } else {
+                        activityDiv.innerHTML = '<p class="text-gray-500">No hay actividad reciente</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error cargando datos del dashboard:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadDashboardData);
+    </script>
+}

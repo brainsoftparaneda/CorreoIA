@@ -1,0 +1,220 @@
+@{
+    ViewData["Title"] = "Notificaciones";
+    var notifications = ViewBag.Notifications as List<EmailAIReplyAssistant.Models.NotificationModel> ?? new List<EmailAIReplyAssistant.Models.NotificationModel>();
+    var stats = ViewBag.Stats as EmailAIReplyAssistant.Models.NotificationStats;
+}
+
+<div class="min-h-screen bg-gray-50 py-4 md:py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-6 md:mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Notificaciones</h1>
+                    <p class="mt-1 md:mt-2 text-sm md:text-base text-gray-600">Gestiona tus notificaciones y preferencias</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="markAllAsRead()" 
+                            class="px-4 py-2 text-sm bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-check-double mr-2"></i>Marcar todas como leídas
+                    </button>
+                    <button onclick="deleteAllNotifications()" 
+                            class="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                        <i class="fas fa-trash mr-2"></i>Eliminar todas
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        @if (stats != null)
+        {
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-white rounded-xl shadow-md p-4">
+                    <p class="text-sm text-gray-600">Total</p>
+                    <p class="text-2xl font-bold text-gray-900">@stats.Total</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-4">
+                    <p class="text-sm text-gray-600">No leídas</p>
+                    <p class="text-2xl font-bold text-blue-600">@stats.Unread</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-4">
+                    <p class="text-sm text-gray-600">Alta prioridad</p>
+                    <p class="text-2xl font-bold text-red-600">@stats.HighPriority</p>
+                </div>
+            </div>
+        }
+
+        <!-- Notifications List -->
+        <div class="bg-white rounded-xl shadow-md">
+            @if (notifications.Any())
+            {
+                <div class="divide-y divide-gray-200">
+                    @foreach (var notification in notifications)
+                    {
+                        <div class="p-4 hover:bg-gray-50 transition-colors @(notification.IsRead ? "opacity-75" : "")" data-notification-id="@notification.Id">
+                            <div class="flex items-start gap-4">
+                                <div class="flex-shrink-0">
+                                    <div class="w-10 h-10 rounded-full @GetTypeColor(notification.Type) flex items-center justify-center">
+                                        <i class="@(notification.Icon ?? "fa-bell") text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex-1">
+                                            <p class="text-sm font-semibold text-gray-900 @(notification.IsRead ? "" : "font-bold")">
+                                                @notification.Title
+                                                @if (notification.Priority >= 1)
+                                                {
+                                                    <span class="ml-2 px-2 py-1 text-xs bg-red-100 text-red-800 rounded">Alta</span>
+                                                }
+                                            </p>
+                                            <p class="mt-1 text-sm text-gray-600">@notification.Message</p>
+                                            <p class="mt-1 text-xs text-gray-500">@notification.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                                            @if (!string.IsNullOrEmpty(notification.ActionUrl))
+                                            {
+                                                <a href="@notification.ActionUrl" 
+                                                   class="mt-2 inline-block px-3 py-1 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                                    @(notification.ActionText ?? "Ver más")
+                                                </a>
+                                            }
+                                        </div>
+                                        <div class="flex items-center gap-2 ml-4">
+                                            @if (!notification.IsRead)
+                                            {
+                                                <button onclick="markAsRead('@notification.Id')" 
+                                                        class="p-2 text-gray-400 hover:text-blue-600 transition-colors"
+                                                        title="Marcar como leída">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            }
+                                            <button onclick="deleteNotification('@notification.Id')" 
+                                                    class="p-2 text-gray-400 hover:text-red-600 transition-colors"
+                                                    title="Eliminar">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="p-12 text-center">
+                    <i class="fas fa-bell-slash text-gray-400 text-4xl mb-4"></i>
+                    <p class="text-gray-600">No tienes notificaciones</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetTypeColor(string type)
+    {
+        return type switch
+        {
+            "success" => "bg-green-500",
+            "error" => "bg-red-500",
+            "warning" => "bg-yellow-500",
+            "info" => "bg-blue-500",
+            "email" => "bg-purple-500",
+            "system" => "bg-gray-500",
+            _ => "bg-blue-500"
+        };
+    }
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.0/signalr.min.js"></script>
+    <script>
+        const userId = '@Context.Session.GetString("UserId")';
+        
+        function markAsRead(notificationId) {
+            fetch(`/notifications/api/notifications/${notificationId}/read`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al marcar como leída');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al marcar como leída');
+            });
+        }
+
+        function markAllAsRead() {
+            if (!confirm('¿Marcar todas las notificaciones como leídas?')) {
+                return;
+            }
+
+            fetch('/notifications/api/notifications/read-all', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al marcar todas como leídas');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al marcar todas como leídas');
+            });
+        }
+
+        function deleteNotification(notificationId) {
+            if (!confirm('¿Eliminar esta notificación?')) {
+                return;
+            }
+
+            fetch(`/notifications/api/notifications/${notificationId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al eliminar notificación');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al eliminar notificación');
+            });
+        }
+
+        function deleteAllNotifications() {
+            if (!confirm('¿Eliminar todas las notificaciones? Esta acción no se puede deshacer.')) {
+                return;
+            }
+
+            fetch('/notifications/api/notifications', {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al eliminar todas las notificaciones');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al eliminar todas las notificaciones');
+            });
+        }
+    </script>
+}
+

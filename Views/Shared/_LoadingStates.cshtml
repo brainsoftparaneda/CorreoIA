@@ -1,0 +1,145 @@
+<!-- Skeleton Screens -->
+<div id="skeletonContainer" class="hidden">
+    <!-- Skeleton Card -->
+    <div class="skeleton-card bg-white rounded-xl shadow-md p-6 mb-6">
+        <div class="skeleton-line h-6 bg-gray-200 rounded w-3/4 mb-4 animate-pulse"></div>
+        <div class="skeleton-line h-4 bg-gray-200 rounded w-full mb-2 animate-pulse"></div>
+        <div class="skeleton-line h-4 bg-gray-200 rounded w-5/6 animate-pulse"></div>
+    </div>
+    
+    <!-- Skeleton Table -->
+    <div class="skeleton-table bg-white rounded-xl shadow-md p-6">
+        <div class="skeleton-line h-6 bg-gray-200 rounded w-1/4 mb-4 animate-pulse"></div>
+        <div class="space-y-3">
+            <div class="skeleton-line h-12 bg-gray-200 rounded animate-pulse"></div>
+            <div class="skeleton-line h-12 bg-gray-200 rounded animate-pulse"></div>
+            <div class="skeleton-line h-12 bg-gray-200 rounded animate-pulse"></div>
+        </div>
+    </div>
+    
+    <!-- Skeleton List -->
+    <div class="skeleton-list space-y-4">
+        <div class="flex items-center space-x-4">
+            <div class="skeleton-avatar w-12 h-12 bg-gray-200 rounded-full animate-pulse"></div>
+            <div class="flex-1 space-y-2">
+                <div class="skeleton-line h-4 bg-gray-200 rounded w-3/4 animate-pulse"></div>
+                <div class="skeleton-line h-3 bg-gray-200 rounded w-1/2 animate-pulse"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Spinner -->
+<div id="loadingSpinner" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+    <div class="bg-white rounded-xl p-8 shadow-xl flex flex-col items-center">
+        <div class="relative w-16 h-16 mb-4">
+            <div class="absolute inset-0 border-4 border-primary-200 rounded-full"></div>
+            <div class="absolute inset-0 border-4 border-primary-600 rounded-full border-t-transparent animate-spin"></div>
+        </div>
+        <p class="text-gray-700 font-medium" id="loadingSpinnerText">Cargando...</p>
+    </div>
+</div>
+
+<!-- Inline Loading Spinner -->
+<div id="inlineSpinner" class="hidden inline-flex items-center justify-center">
+    <div class="relative w-6 h-6">
+        <div class="absolute inset-0 border-2 border-primary-200 rounded-full"></div>
+        <div class="absolute inset-0 border-2 border-primary-600 rounded-full border-t-transparent animate-spin"></div>
+    </div>
+    <span class="ml-2 text-sm text-gray-600" id="inlineSpinnerText">Cargando...</span>
+</div>
+
+<!-- Button Loading State -->
+<button id="buttonLoading" class="hidden px-6 py-2 bg-primary-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+    <div class="flex items-center">
+        <div class="relative w-4 h-4 mr-2">
+            <div class="absolute inset-0 border-2 border-white border-opacity-30 rounded-full"></div>
+            <div class="absolute inset-0 border-2 border-white rounded-full border-t-transparent animate-spin"></div>
+        </div>
+        <span>Procesando...</span>
+    </div>
+</button>
+
+<!-- Error State -->
+<div id="errorState" class="hidden bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg mb-6">
+    <div class="flex items-start">
+        <i class="fas fa-exclamation-circle text-red-600 text-xl mr-3 mt-0.5"></i>
+        <div class="flex-1">
+            <h3 class="text-red-800 font-semibold mb-1" id="errorTitle">Error</h3>
+            <p class="text-red-700 text-sm mb-3" id="errorMessage">Ha ocurrido un error. Por favor, intenta nuevamente.</p>
+            <div class="flex items-center gap-3">
+                <button onclick="retryAction()" 
+                        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium">
+                    <i class="fas fa-redo mr-2"></i>Reintentar
+                </button>
+                <button onclick="dismissError()" 
+                        class="px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition-colors text-sm">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Empty State -->
+<div id="emptyState" class="hidden flex flex-col items-center justify-center py-12 text-center">
+    <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+        <i class="fas fa-inbox text-4xl text-gray-400"></i>
+    </div>
+    <h3 class="text-xl font-semibold text-gray-900 mb-2" id="emptyTitle">No hay datos</h3>
+    <p class="text-gray-600 mb-6 max-w-md" id="emptyMessage">No se encontraron elementos para mostrar.</p>
+    <button onclick="emptyStateAction()" 
+            class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium">
+        <i class="fas fa-plus mr-2"></i>Crear Nuevo
+    </button>
+</div>
+
+<!-- Progressive Loading Indicator -->
+<div id="progressiveLoader" class="hidden fixed top-0 left-0 right-0 h-1 bg-gray-200 z-50">
+    <div id="progressiveBar" class="h-full bg-gradient-to-r from-primary-600 to-primary-700 transition-all duration-300" style="width: 0%"></div>
+</div>
+
+<style>
+    /* Skeleton Animations */
+    @@keyframes skeleton-loading {
+        0% {
+            background-position: -200px 0;
+        }
+        100% {
+            background-position: calc(200px + 100%) 0;
+        }
+    }
+    
+    .skeleton-line {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200px 100%;
+        animation: skeleton-loading 1.5s ease-in-out infinite;
+    }
+    
+    .skeleton-avatar {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200px 100%;
+        animation: skeleton-loading 1.5s ease-in-out infinite;
+    }
+    
+    /* Loading Spinner Animations */
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    
+    .animate-spin {
+        animation: spin 1s linear infinite;
+    }
+    
+    /* Progressive Loading */
+    #progressiveLoader {
+        height: 3px;
+    }
+    
+    #progressiveBar {
+        transition: width 0.3s ease;
+    }
+</style>
+

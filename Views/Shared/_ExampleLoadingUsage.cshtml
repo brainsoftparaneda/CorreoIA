@@ -1,0 +1,105 @@
+@{
+    ViewData["Title"] = "Ejemplo de Estados de Carga";
+}
+
+<!-- Ejemplo de uso de estados de carga -->
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-8">Ejemplos de Estados de Carga</h1>
+    
+    <!-- Ejemplo 1: Skeleton Screen -->
+    <div class="mb-8">
+        <h2 class="text-xl font-semibold mb-4">Skeleton Screen</h2>
+        <button onclick="demoSkeleton()" class="px-4 py-2 bg-primary-600 text-white rounded-lg mb-4">
+            Mostrar Skeleton
+        </button>
+        <div id="skeletonDemo" class="bg-white rounded-lg p-6 shadow-md">
+            <p class="text-gray-600">Contenido normal aparecerá aquí...</p>
+        </div>
+    </div>
+    
+    <!-- Ejemplo 2: Loading Spinner -->
+    <div class="mb-8">
+        <h2 class="text-xl font-semibold mb-4">Loading Spinner</h2>
+        <button onclick="demoSpinner()" class="px-4 py-2 bg-primary-600 text-white rounded-lg mb-4">
+            Mostrar Spinner
+        </button>
+    </div>
+    
+    <!-- Ejemplo 3: Button Loading -->
+    <div class="mb-8">
+        <h2 class="text-xl font-semibold mb-4">Button Loading State</h2>
+        <button id="demoButton" onclick="demoButtonLoading()" class="px-6 py-2 bg-primary-600 text-white rounded-lg">
+            Click para Cargar
+        </button>
+    </div>
+    
+    <!-- Ejemplo 4: Error State -->
+    <div class="mb-8">
+        <h2 class="text-xl font-semibold mb-4">Error State</h2>
+        <button onclick="demoError()" class="px-4 py-2 bg-red-600 text-white rounded-lg mb-4">
+            Mostrar Error
+        </button>
+    </div>
+    
+    <!-- Ejemplo 5: Empty State -->
+    <div class="mb-8">
+        <h2 class="text-xl font-semibold mb-4">Empty State</h2>
+        <button onclick="demoEmpty()" class="px-4 py-2 bg-primary-600 text-white rounded-lg mb-4">
+            Mostrar Empty State
+        </button>
+        <div id="emptyDemo" class="bg-white rounded-lg p-6 shadow-md min-h-[200px]"></div>
+    </div>
+    
+    <!-- Ejemplo 6: Progressive Loading -->
+    <div class="mb-8">
+        <h2 class="text-xl font-semibold mb-4">Progressive Loading</h2>
+        <button onclick="demoProgressive()" class="px-4 py-2 bg-primary-600 text-white rounded-lg mb-4">
+            Iniciar Carga Progresiva
+        </button>
+    </div>
+</div>
+
+<script>
+function demoSkeleton() {
+    showSkeleton('skeletonDemo', 'card');
+    setTimeout(() => {
+        hideSkeleton('skeletonDemo');
+        document.getElementById('skeletonDemo').innerHTML = '<p class="text-green-600">✓ Contenido cargado exitosamente</p>';
+    }, 2000);
+}
+
+function demoSpinner() {
+    showLoadingSpinner('Cargando datos...');
+    setTimeout(() => {
+        hideLoadingSpinner();
+    }, 3000);
+}
+
+function demoButtonLoading() {
+    const button = document.getElementById('demoButton');
+    setButtonLoading(button, true);
+    setTimeout(() => {
+        setButtonLoading(button, false);
+    }, 3000);
+}
+
+function demoError() {
+    showError('Error de Ejemplo', 'Este es un mensaje de error de ejemplo con opción de reintentar.', () => {
+        alert('Reintentando...');
+    });
+}
+
+function demoEmpty() {
+    showEmptyState('emptyDemo', 'No hay elementos', 'No se encontraron elementos para mostrar en este ejemplo.', 'Crear Nuevo', () => {
+        alert('Acción de crear nuevo');
+    });
+}
+
+function demoProgressive() {
+    startProgressiveLoader();
+    setTimeout(() => {
+        stopProgressiveLoader();
+    }, 3000);
+}
+</script>
+

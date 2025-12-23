@@ -1,0 +1,336 @@
+@{
+    ViewData["Title"] = "Configuración de Cuentas de Email";
+    var accounts = ViewBag.Accounts as List<EmailAIReplyAssistant.Models.EmailAccount> ?? new List<EmailAIReplyAssistant.Models.EmailAccount>();
+    var hasApiKey = ViewBag.HasApiKey as bool? ?? false;
+}
+
+<div class="min-h-screen bg-gray-50">
+
+    
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
+        <!-- Header -->
+        <div class="mb-6 md:mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Cuentas de Email</h1>
+                    <p class="mt-1 md:mt-2 text-sm md:text-base text-gray-600">Conecta y gestiona tus cuentas de correo electrónico</p>
+                </div>
+                <a asp-controller="Home" asp-action="Dashboard" 
+                   class="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>Volver
+                </a>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="mb-6 bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                    <p class="text-red-700">@ViewBag.Error</p>
+                </div>
+            </div>
+        }
+
+        <!-- Step 1: Seleccionar Proveedor -->
+        <div id="step1" class="bg-white rounded-xl shadow-md p-6 mb-6">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-primary-100 rounded-full mb-4">
+                    <span class="text-2xl font-bold text-primary-600">1</span>
+                </div>
+                <h2 class="text-xl font-bold text-gray-900 mb-2">Selecciona tu Proveedor de Email</h2>
+                <p class="text-gray-600">Elige el servicio de correo que deseas conectar</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Outlook 365 -->
+                <button onclick="selectProvider('Outlook365')" 
+                        class="provider-card p-6 border-2 border-gray-200 rounded-xl hover:border-primary-500 hover:shadow-lg transition-all text-left group">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4 group-hover:bg-blue-200 transition-colors">
+                            <i class="fab fa-microsoft text-blue-600 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-gray-900">Outlook 365</h3>
+                            <p class="text-sm text-gray-600">Microsoft Outlook</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600">Conecta tu cuenta de Microsoft Outlook o Office 365</p>
+                </button>
+
+                <!-- Gmail -->
+                <button onclick="selectProvider('Gmail')" 
+                        class="provider-card p-6 border-2 border-gray-200 rounded-xl hover:border-red-500 hover:shadow-lg transition-all text-left group">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4 group-hover:bg-red-200 transition-colors">
+                            <i class="fab fa-google text-red-600 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-gray-900">Gmail</h3>
+                            <p class="text-sm text-gray-600">Google Mail</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600">Conecta tu cuenta de Google Gmail</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Cuentas Conectadas -->
+        <div id="step2" class="bg-white rounded-xl shadow-md p-6">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900">Cuentas Conectadas</h2>
+                    <p class="text-sm text-gray-600 mt-1">Gestiona tus cuentas de correo electrónico</p>
+                </div>
+                <button onclick="showStep1()" 
+                        class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm">
+                    <i class="fas fa-plus mr-2"></i>Agregar Cuenta
+                </button>
+            </div>
+
+            @if (accounts.Any())
+            {
+                <div class="space-y-4" id="accountsList">
+                    @foreach (var account in accounts)
+                    {
+                        <div class="account-card border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow" data-account-id="@account.Id">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center flex-1">
+                                    <div class="w-12 h-12 @(account.Provider == "Gmail" ? "bg-red-100" : "bg-blue-100") rounded-lg flex items-center justify-center mr-4">
+                                        <i class="@(account.Provider == "Gmail" ? "fab fa-google text-red-600" : "fab fa-microsoft text-blue-600") text-xl"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h3 class="font-semibold text-gray-900">@account.DisplayName</h3>
+                                        <p class="text-sm text-gray-600">@account.Email</p>
+                                        <div class="flex items-center mt-1">
+                                            <span class="text-xs px-2 py-1 rounded @(account.IsActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800")">
+                                                @(account.IsActive ? "Activa" : "Inactiva")
+                                            </span>
+                                            @if (account.TokenExpiresAt.HasValue)
+                                            {
+                                                var expiresIn = account.TokenExpiresAt.Value - DateTime.UtcNow;
+                                                var expiresClass = expiresIn.TotalHours < 24 ? "bg-yellow-100 text-yellow-800" : "bg-gray-100 text-gray-800";
+                                                <span class="text-xs px-2 py-1 rounded ml-2 @expiresClass">
+                                                    Expira en @Math.Round(expiresIn.TotalHours)h
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button onclick="validateConnection('@account.Id')" 
+                                            class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+                                            title="Validar Conexión">
+                                        <i class="fas fa-check-circle"></i>
+                                    </button>
+                                    <button onclick="startSync('@account.Id')" 
+                                            class="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
+                                            title="Sincronizar">
+                                        <i class="fas fa-sync"></i>
+                                    </button>
+                                    <button onclick="deleteAccount('@account.Id')" 
+                                            class="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm"
+                                            title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-12">
+                    <i class="fas fa-inbox text-4xl text-gray-400 mb-4"></i>
+                    <p class="text-gray-600 mb-2">No hay cuentas conectadas</p>
+                    <p class="text-sm text-gray-500 mb-4">Conecta tu primera cuenta de correo para comenzar</p>
+                    <button onclick="showStep1()" 
+                            class="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Agregar Primera Cuenta
+                    </button>
+                </div>
+            }
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+            <div class="bg-white rounded-xl p-6 max-w-sm mx-4">
+                <div class="text-center">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mb-4"></div>
+                    <p class="text-gray-700" id="loadingMessage">Procesando...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function selectProvider(provider) {
+            // Guardar proveedor seleccionado en sesión
+            fetch('/home/select-provider', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ provider: provider })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Redirigir a OAuth del proveedor
+                    window.location.href = `/auth/login?provider=${provider}&returnUrl=/settings/email-accounts`;
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al seleccionar proveedor');
+            });
+        }
+
+        function showStep1() {
+            document.getElementById('step1').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function validateConnection(accountId) {
+            showLoading('Validando conexión...');
+            
+            fetch('/settings/email-accounts/validate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ accountId: accountId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showNotification('Conexión válida', 'success');
+                } else {
+                    showNotification('Error: ' + (data.error || 'Conexión inválida'), 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('Error:', error);
+                showNotification('Error al validar conexión', 'error');
+            });
+        }
+
+        function startSync(accountId) {
+            if (!confirm('¿Deseas iniciar la sincronización inicial de esta cuenta?')) {
+                return;
+            }
+
+            showLoading('Sincronizando emails...');
+            
+            fetch(`/settings/email-accounts/${accountId}/sync`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showNotification(`${data.message} (${data.emailsSynced} emails sincronizados)`, 'success');
+                } else {
+                    showNotification('Error: ' + (data.error || data.message), 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('Error:', error);
+                showNotification('Error al sincronizar', 'error');
+            });
+        }
+
+        function deleteAccount(accountId) {
+            if (!confirm('¿Estás seguro de que deseas eliminar esta cuenta? Esta acción no se puede deshacer.')) {
+                return;
+            }
+
+            showLoading('Eliminando cuenta...');
+            
+            fetch(`/settings/email-accounts/${accountId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showNotification('Cuenta eliminada exitosamente', 'success');
+                    // Remover el elemento de la lista
+                    const accountCard = document.querySelector(`[data-account-id="${accountId}"]`);
+                    if (accountCard) {
+                        accountCard.remove();
+                    }
+                    // Si no quedan cuentas, recargar la página
+                    if (document.querySelectorAll('.account-card').length === 0) {
+                        setTimeout(() => location.reload(), 1500);
+                    }
+                } else {
+                    showNotification('Error: ' + (data.error || 'No se pudo eliminar la cuenta'), 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('Error:', error);
+                showNotification('Error al eliminar cuenta', 'error');
+            });
+        }
+
+        function showLoading(message = 'Procesando...') {
+            document.getElementById('loadingMessage').textContent = message;
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        function showNotification(message, type = 'info') {
+            // Crear notificación
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                'bg-blue-500'
+            } text-white`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'} mr-2"></i>
+                    <p>${message}</p>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remover después de 5 segundos
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.3s';
+                setTimeout(() => notification.remove(), 300);
+            }, 5000);
+        }
+
+        // Ocultar step 1 si hay cuentas
+        @if (accounts.Any())
+        {
+            <text>
+            document.addEventListener('DOMContentLoaded', function() {
+                document.getElementById('step1').style.display = 'none';
+            });
+            </text>
+        }
+    </script>
+}
+

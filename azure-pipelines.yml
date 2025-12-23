@@ -1,0 +1,71 @@
+# Azure Pipeline para Aplicación Web Principal (CorreoIA)
+trigger:
+  branches:
+    include:
+      - master
+      - main
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  buildConfiguration: 'Release'
+  webProjectPath: 'EmailAIReplyAssistant.csproj'
+  # Forzar rebuild completo sin caché
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+steps:
+- task: UseDotNet@2
+  displayName: 'Use .NET 8 SDK'
+  inputs:
+    packageType: 'sdk'
+    version: '8.x'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Clean solution'
+  inputs:
+    command: 'custom'
+    custom: 'clean'
+    projects: '$(webProjectPath)'
+    arguments: '--configuration $(buildConfiguration)'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Restore packages'
+  inputs:
+    command: 'restore'
+    projects: '$(webProjectPath)'
+    arguments: '--force --no-cache' # Forzar restauración completa sin caché
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build Web App'
+  inputs:
+    command: 'build'
+    projects: '$(webProjectPath)'
+    arguments: '--configuration $(buildConfiguration) --no-incremental --force' # Forzar rebuild completo sin caché
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish Web App'
+  inputs:
+    command: 'publish'
+    projects: '$(webProjectPath)'
+    arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/web --no-build --force --no-restore'
+    zipAfterPublish: false
+
+# Copiar archivo .deployment para asegurar que Azure no recompile
+- task: CopyFiles@2
+  displayName: 'Copy .deployment file'
+  inputs:
+    SourceFolder: '$(System.DefaultWorkingDirectory)'
+    Contents: '.deployment'
+    TargetFolder: '$(Build.ArtifactStagingDirectory)/web'
+    OverWrite: true
+
+- task: AzureWebApp@1
+  displayName: 'Deploy to Azure App Service (CorreoIA)'
+  inputs:
+    azureSubscription: 'Azure-Service-Connection'
+    appName: 'CorreoIA'
+    package: '$(Build.ArtifactStagingDirectory)/web'
+    clean: true # CRÍTICO: Forzar despliegue limpio borrando código antiguo en caché
+

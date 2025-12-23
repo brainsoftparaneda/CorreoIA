@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <!-- Suprimir warnings de conflictos de tipos (CS0436) y nullable annotations (CS8632) - son informativos y no afectan la funcionalidad -->
+    <NoWarn>$(NoWarn);CS0436;CS8632</NoWarn>
+  </PropertyGroup>
+
+</Project>

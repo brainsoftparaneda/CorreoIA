@@ -1,0 +1,176 @@
+@{
+    ViewData["Title"] = "Detalles del Cliente - Administración";
+    Layout = "_AdminLayout";
+    var customer = ViewBag.Customer as EmailAIReplyAssistant.Data.Models.Customer;
+    var apiKeys = ViewBag.ApiKeys as List<EmailAIReplyAssistant.Data.Models.ApiKey> ?? new List<EmailAIReplyAssistant.Data.Models.ApiKey>();
+    var purchases = ViewBag.Purchases as List<EmailAIReplyAssistant.Data.Models.Purchase> ?? new List<EmailAIReplyAssistant.Data.Models.Purchase>();
+}
+
+<div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <a href="/admin/customers" class="mr-4 text-white hover:text-primary-100">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </a>
+                    <div class="bg-white bg-opacity-20 rounded-xl p-3 mr-4">
+                        <i class="fas fa-user text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">@(customer?.Name ?? customer?.Email)</h1>
+                        <p class="text-primary-100 text-sm">Detalles del cliente</p>
+                    </div>
+                </div>
+                <a href="/admin/customers" class="px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-lg text-sm font-medium text-primary-100 hover:text-primary-50 transition-all">
+                    <i class="fas fa-arrow-left mr-2"></i>Volver
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Customer Info -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold text-gray-900 mb-4">Información del Cliente</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Email</label>
+                            <p class="text-gray-900">@customer?.Email</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Nombre</label>
+                            <p class="text-gray-900">@(customer?.Name ?? "N/A")</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Empresa</label>
+                            <p class="text-gray-900">@(customer?.Company ?? "N/A")</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Teléfono</label>
+                            <p class="text-gray-900">@(customer?.Phone ?? "N/A")</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Estado</label>
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full @(customer?.IsActive == true ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800")">
+                                @(customer?.IsActive == true ? "Activo" : "Inactivo")
+                            </span>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Total Compras</label>
+                            <p class="text-gray-900">@customer?.TotalPurchases</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Total Gastado</label>
+                            <p class="text-gray-900 font-semibold">$@(customer?.TotalSpent.ToString("N2") ?? "0.00")</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Fecha de Registro</label>
+                            <p class="text-gray-900">@customer?.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Keys and Purchases -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- API Keys -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold text-gray-900 mb-4">API Keys (@apiKeys.Count)</h2>
+                    @if (apiKeys.Any())
+                    {
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Key</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Uso</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    @foreach (var key in apiKeys)
+                                    {
+                                        <tr>
+                                            <td class="px-4 py-3 text-sm"><code class="text-xs text-gray-900 bg-gray-100 px-2 py-1 rounded">@key.Key</code></td>
+                                            <td class="px-4 py-3 text-sm">
+                                                <span class="px-2 py-1 text-xs rounded-full @(key.KeyType == "demo" ? "bg-yellow-100 text-yellow-800" : "bg-blue-100 text-blue-800")">
+                                                    @key.KeyType
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-sm">
+                                                <span class="px-2 py-1 text-xs rounded-full @(key.IsActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800")">
+                                                    @(key.IsActive ? "Activa" : "Inactiva")
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-sm text-gray-900">
+                                                @if (key.KeyType == "demo")
+                                                {
+                                                    <span class="text-gray-900">@key.AiSuggestionsUsed / 10</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-gray-900">@key.CreditsUsed / @key.CreditsTotal</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-gray-500 text-center py-4">No hay API Keys asociadas</p>
+                    }
+                </div>
+
+                <!-- Purchases -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-xl font-bold text-gray-900 mb-4">Compras (@purchases.Count)</h2>
+                    @if (purchases.Any())
+                    {
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Plan</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Créditos</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Monto</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fecha</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    @foreach (var purchase in purchases)
+                                    {
+                                        <tr>
+                                            <td class="px-4 py-3 text-sm text-gray-900">@purchase.PlanType</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900">@purchase.Credits</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900">$@purchase.Amount.ToString("N2")</td>
+                                            <td class="px-4 py-3 text-sm">
+                                                <span class="px-2 py-1 text-xs rounded-full @(purchase.PaymentStatus == "completed" ? "bg-green-100 text-green-800" : purchase.PaymentStatus == "pending" ? "bg-yellow-100 text-yellow-800" : "bg-red-100 text-red-800")">
+                                                    @purchase.PaymentStatus
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-sm text-gray-900">@purchase.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-gray-500 text-center py-4">No hay compras registradas</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

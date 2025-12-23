@@ -1,0 +1,192 @@
+@{
+    ViewData["Title"] = "Modelos de IA";
+    var models = ViewBag.Models as List<EmailAIReplyAssistant.Models.AIModelModel> ?? new List<EmailAIReplyAssistant.Models.AIModelModel>();
+}
+
+<div class="min-h-screen bg-gray-50">
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
+        <!-- Header -->
+        <div class="mb-6 md:mb-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Modelos de IA Personalizados</h1>
+                    <p class="mt-1 md:mt-2 text-sm md:text-base text-gray-600">Entrena y gestiona tus modelos de inteligencia artificial</p>
+                </div>
+                <a asp-action="CreateModel" 
+                   class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm">
+                    <i class="fas fa-plus mr-2"></i>Nuevo Modelo
+                </a>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="mb-6 bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                    <p class="text-red-700">@ViewBag.Error</p>
+                </div>
+            </div>
+        }
+
+        <!-- Models List -->
+        @if (models.Any())
+        {
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                @foreach (var model in models)
+                {
+                    <div class="bg-white rounded-xl shadow-md p-4 md:p-6 hover:shadow-lg transition-shadow">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-bold text-gray-900 mb-1">@(model.Name)</h3>
+                                <p class="text-sm text-gray-600 mb-2">@(string.IsNullOrEmpty(model.Description) ? "Sin descripción" : model.Description)</p>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs px-2 py-1 rounded @(model.IsActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800")">
+                                        @(model.IsActive ? "Activo" : "Inactivo")
+                                    </span>
+                                    <span class="text-xs px-2 py-1 rounded bg-blue-100 text-blue-800">
+                                        @(model.ModelType)
+                                    </span>
+                                    <span class="text-xs px-2 py-1 rounded @GetStatusColor(model.Status)">
+                                        @(model.Status)
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <a asp-action="ModelDetails" asp-route-id="@(model.Id)" 
+                                   class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                   title="Ver Detalles">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <button onclick="archiveModel('@(model.Id)')" 
+                                        class="p-2 text-yellow-600 hover:bg-yellow-50 rounded-lg transition-colors"
+                                        title="Archivar">
+                                    <i class="fas fa-archive"></i>
+                                </button>
+                                <button onclick="deleteModel('@(model.Id)')" 
+                                        class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                        title="Eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Model Summary -->
+                        <div class="border-t border-gray-200 pt-4 mt-4">
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p class="text-gray-600">Versión Actual</p>
+                                    <p class="font-semibold text-gray-900">v@(model.CurrentVersion)</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600">Datos de Entrenamiento</p>
+                                    <p class="font-semibold text-gray-900">@(model.TrainingDataCount)</p>
+                                </div>
+                                @if (model.Metrics != null)
+                                {
+                                    <div>
+                                        <p class="text-gray-600">Precisión</p>
+                                        <p class="font-semibold text-gray-900">@($"{model.Metrics.Accuracy:P1}")</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-600">F1 Score</p>
+                                        <p class="font-semibold text-gray-900">@($"{model.Metrics.F1Score:F2}")</p>
+                                    </div>
+                                }
+                            </div>
+                            @if (model.LastTrainedAt.HasValue)
+                            {
+                                <p class="text-xs text-gray-500 mt-2">
+                                    Último entrenamiento: @(model.LastTrainedAt.Value.ToString("dd/MM/yyyy HH:mm"))
+                                </p>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="bg-white rounded-xl shadow-md p-12 text-center">
+                <i class="fas fa-brain text-6xl text-gray-400 mb-4"></i>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">No hay modelos creados</h3>
+                <p class="text-gray-600 mb-6">Crea tu primer modelo de IA personalizado para comenzar</p>
+                <a asp-action="CreateModel" 
+                   class="inline-flex items-center px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Crear Primer Modelo
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "draft" => "bg-gray-100 text-gray-800",
+            "training" => "bg-yellow-100 text-yellow-800",
+            "trained" => "bg-blue-100 text-blue-800",
+            "deployed" => "bg-green-100 text-green-800",
+            "archived" => "bg-gray-100 text-gray-800",
+            _ => "bg-gray-100 text-gray-800"
+        };
+    }
+}
+
+@section Scripts {
+    <script>
+        function deleteModel(modelId) {
+            if (!confirm('¿Estás seguro de que deseas eliminar este modelo? Esta acción no se puede deshacer.')) {
+                return;
+            }
+
+            fetch(`/ai/api/models/${modelId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al eliminar el modelo');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al eliminar el modelo');
+            });
+        }
+
+        function archiveModel(modelId) {
+            if (!confirm('¿Deseas archivar este modelo?')) {
+                return;
+            }
+
+            fetch(`/ai/api/models/${modelId}/archive`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al archivar el modelo');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al archivar el modelo');
+            });
+        }
+    </script>
+}
+

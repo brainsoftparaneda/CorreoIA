@@ -1,0 +1,402 @@
+@{
+    ViewData["Title"] = "Política de Privacidad - Email AI Reply Assistant";
+}
+
+<div class="min-h-screen bg-gray-50 py-12">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-white bg-opacity-20 rounded-full mb-4">
+                    <i class="fas fa-shield-alt text-3xl text-primary-100"></i>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">Política de Privacidad</h1>
+                <p class="text-lg text-primary-100">Última actualización: @DateTime.Now.ToString("dd 'de' MMMM, yyyy")</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="bg-white rounded-lg shadow-lg p-8 md:p-12">
+            <!-- Introducción -->
+            <section class="mb-12">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="flex-shrink-0 w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-info-circle text-primary-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-3">Introducción</h2>
+                        <p class="text-gray-700 leading-relaxed">
+                            En <strong>Email AI Reply Assistant</strong>, nos comprometemos a proteger tu privacidad y garantizar la seguridad de tus datos. Esta Política de Privacidad explica cómo recopilamos, usamos, almacenamos y protegemos tu información personal cuando utilizas nuestro servicio.
+                        </p>
+                        <p class="text-gray-700 leading-relaxed mt-4">
+                            Al utilizar nuestro servicio, aceptas las prácticas descritas en esta política. Si no estás de acuerdo con alguna parte de esta política, por favor no utilices nuestro servicio.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Información que Recopilamos -->
+            <section class="mb-12">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-database text-blue-600 text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">1. Información que Recopilamos</h2>
+                        
+                        <div class="space-y-6">
+                            <div class="bg-gray-50 rounded-lg p-5">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+                                    <i class="fas fa-envelope text-primary-600 mr-2"></i>
+                                    Información de Cuenta de Correo
+                                </h3>
+                                <ul class="space-y-2 text-gray-700 ml-6">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                        <span><strong>Direcciones de correo electrónico:</strong> Recopilamos tu dirección de correo cuando te autenticas con Outlook 365 o Gmail.</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                        <span><strong>Contenido de emails:</strong> Accedemos temporalmente al contenido de tus emails para generar respuestas inteligentes con IA.</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                        <span><strong>Metadatos:</strong> Información como remitente, destinatario, asunto y fecha de tus correos.</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-gray-50 rounded-lg p-5">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+                                    <i class="fas fa-key text-yellow-600 mr-2"></i>
+                                    Información de Autenticación
+                                </h3>
+                                <ul class="space-y-2 text-gray-700 ml-6">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                        <span><strong>Tokens de acceso:</strong> Almacenamos temporalmente tokens de OAuth para acceder a tu cuenta de correo.</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                        <span><strong>Tokens de actualización:</strong> Cuando están disponibles, almacenamos tokens de actualización para mantener tu sesión activa.</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-gray-50 rounded-lg p-5">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+                                    <i class="fas fa-cog text-purple-600 mr-2"></i>
+                                    Información de Uso
+                                </h3>
+                                <ul class="space-y-2 text-gray-700 ml-6">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                        <span><strong>Preferencias:</strong> Guardamos tus preferencias de proveedor de correo (Outlook 365 o Gmail).</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                                        <span><strong>Configuraciones de sesión:</strong> Información sobre tu sesión activa para mejorar tu experiencia.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cómo Usamos tu Información -->
+            <section class="mb-12">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="flex-shrink-0 w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-cogs text-green-600 text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">2. Cómo Usamos tu Información</h2>
+                        <div class="space-y-4 text-gray-700">
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-robot text-primary-600 mt-1"></i>
+                                <div>
+                                    <strong class="text-gray-900">Generación de Respuestas con IA:</strong> Utilizamos el contenido de tus emails para generar respuestas inteligentes y sugerencias usando DeepSeek AI. El contenido se procesa de forma temporal y no se almacena permanentemente.
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-envelope-open text-primary-600 mt-1"></i>
+                                <div>
+                                    <strong class="text-gray-900">Acceso a tu Bandeja de Entrada:</strong> Accedemos a tus emails para mostrarlos en la interfaz y permitirte gestionarlos eficientemente.
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-paper-plane text-primary-600 mt-1"></i>
+                                <div>
+                                    <strong class="text-gray-900">Envío de Respuestas:</strong> Utilizamos tus credenciales de OAuth para enviar respuestas generadas por IA a través de tu cuenta de correo.
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-chart-line text-primary-600 mt-1"></i>
+                                <div>
+                                    <strong class="text-gray-900">Mejora del Servicio:</strong> Analizamos patrones de uso (sin identificar información personal) para mejorar nuestras funcionalidades.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seguridad de Datos -->
+            <section class="mb-12">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="flex-shrink-0 w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-lock text-red-600 text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">3. Seguridad de Datos</h2>
+                        <div class="bg-gradient-to-r from-red-50 to-orange-50 rounded-lg p-6 border-l-4 border-red-500">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-3">Medidas de Seguridad Implementadas</h3>
+                            <ul class="space-y-3 text-gray-700">
+                                <li class="flex items-start">
+                                    <i class="fas fa-shield-alt text-red-600 mr-3 mt-1"></i>
+                                    <div>
+                                        <strong>Autenticación OAuth:</strong> Utilizamos protocolos OAuth 2.0 estándar de Microsoft y Google para autenticación segura. Nunca almacenamos tus contraseñas.
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-key text-red-600 mr-3 mt-1"></i>
+                                    <div>
+                                        <strong>Tokens en Sesión:</strong> Los tokens de acceso se almacenan únicamente en sesiones del servidor con expiración automática. No se almacenan en cookies persistentes.
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-server text-red-600 mr-3 mt-1"></i>
+                                    <div>
+                                        <strong>Comunicación Segura:</strong> Todas las comunicaciones se realizan a través de HTTPS para proteger tus datos en tránsito.
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-trash-alt text-red-600 mr-3 mt-1"></i>
+                                    <div>
+                                        <strong>No Almacenamiento Permanente:</strong> El contenido de tus emails no se almacena permanentemente en nuestros servidores. Solo se procesa temporalmente para generar respuestas.
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Integraciones con Terceros -->
+            <section class="mb-12">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="flex-shrink-0 w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-plug text-purple-600 text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">4. Integraciones con Terceros</h2>
+                        <div class="space-y-4">
+                            <div class="bg-blue-50 rounded-lg p-5 border border-blue-200">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2 flex items-center">
+                                    <i class="fab fa-microsoft text-blue-600 mr-2"></i>
+                                    Microsoft Outlook 365
+                                </h3>
+                                <p class="text-gray-700">
+                                    Utilizamos Microsoft Graph API para acceder a tu cuenta de Outlook 365. 
+                                    Los permisos solicitados son: <strong>User.Read</strong>, <strong>Mail.Read</strong>, <strong>Mail.Send</strong>, y <strong>offline_access</strong>.
+                                    Puedes revocar estos permisos en cualquier momento desde tu <a href="https://account.microsoft.com/privacy" target="_blank" class="text-primary-600 hover:underline">configuración de privacidad de Microsoft</a>.
+                                </p>
+                            </div>
+                            <div class="bg-red-50 rounded-lg p-5 border border-red-200">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2 flex items-center">
+                                    <i class="fab fa-google text-red-600 mr-2"></i>
+                                    Google Gmail
+                                </h3>
+                                <p class="text-gray-700">
+                                    Utilizamos Gmail API para acceder a tu cuenta de Gmail. 
+                                    Los permisos solicitados son: <strong>gmail.readonly</strong> y <strong>gmail.send</strong>.
+                                    Puedes revocar estos permisos en cualquier momento desde tu <a href="https://myaccount.google.com/permissions" target="_blank" class="text-primary-600 hover:underline">configuración de permisos de Google</a>.
+                                </p>
+                            </div>
+                            <div class="bg-indigo-50 rounded-lg p-5 border border-indigo-200">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2 flex items-center">
+                                    <i class="fas fa-brain text-indigo-600 mr-2"></i>
+                                    DeepSeek AI
+                                </h3>
+                                <p class="text-gray-700">
+                                    Utilizamos DeepSeek AI para procesar el contenido de tus emails y generar respuestas inteligentes. 
+                                    El contenido se envía a DeepSeek API de forma segura y no se almacena permanentemente por ellos según sus políticas de privacidad.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cookies y Sesiones -->
+            <section class="mb-12">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="flex-shrink-0 w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-cookie text-yellow-600 text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">5. Cookies y Sesiones</h2>
+                        <div class="bg-yellow-50 rounded-lg p-5 border border-yellow-200">
+                            <p class="text-gray-700 mb-4">
+                                Utilizamos cookies y sesiones del servidor para mantener tu sesión activa y mejorar tu experiencia:
+                            </p>
+                            <ul class="space-y-2 text-gray-700">
+                                <li class="flex items-start">
+                                    <i class="fas fa-circle text-yellow-600 mr-2 mt-2 text-xs"></i>
+                                    <span><strong>Cookies de sesión:</strong> Almacenan información de autenticación de forma segura con HttpOnly y SameSite=Lax.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-circle text-yellow-600 mr-2 mt-2 text-xs"></i>
+                                    <span><strong>Duración:</strong> Las sesiones expiran después de 60 minutos de inactividad.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-circle text-yellow-600 mr-2 mt-2 text-xs"></i>
+                                    <span><strong>Propósito:</strong> Mantener tu sesión autenticada y recordar tus preferencias de proveedor.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tus Derechos -->
+            <section class="mb-12">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="flex-shrink-0 w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-user-shield text-teal-600 text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">6. Tus Derechos</h2>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-teal-50 rounded-lg p-4 border border-teal-200">
+                                <h3 class="font-semibold text-gray-900 mb-2 flex items-center">
+                                    <i class="fas fa-eye text-teal-600 mr-2"></i>
+                                    Acceso
+                                </h3>
+                                <p class="text-sm text-gray-700">Puedes acceder a la información que tenemos sobre ti en cualquier momento.</p>
+                            </div>
+                            <div class="bg-teal-50 rounded-lg p-4 border border-teal-200">
+                                <h3 class="font-semibold text-gray-900 mb-2 flex items-center">
+                                    <i class="fas fa-edit text-teal-600 mr-2"></i>
+                                    Rectificación
+                                </h3>
+                                <p class="text-sm text-gray-700">Puedes corregir información incorrecta o incompleta.</p>
+                            </div>
+                            <div class="bg-teal-50 rounded-lg p-4 border border-teal-200">
+                                <h3 class="font-semibold text-gray-900 mb-2 flex items-center">
+                                    <i class="fas fa-trash text-teal-600 mr-2"></i>
+                                    Eliminación
+                                </h3>
+                                <p class="text-sm text-gray-700">Puedes solicitar la eliminación de tus datos personales.</p>
+                            </div>
+                            <div class="bg-teal-50 rounded-lg p-4 border border-teal-200">
+                                <h3 class="font-semibold text-gray-900 mb-2 flex items-center">
+                                    <i class="fas fa-sign-out-alt text-teal-600 mr-2"></i>
+                                    Revocación
+                                </h3>
+                                <p class="text-sm text-gray-700">Puedes revocar el acceso a tu cuenta en cualquier momento cerrando sesión.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Retención de Datos -->
+            <section class="mb-12">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="flex-shrink-0 w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-clock text-gray-600 text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">7. Retención de Datos</h2>
+                        <div class="bg-gray-50 rounded-lg p-5">
+                            <ul class="space-y-3 text-gray-700">
+                                <li class="flex items-start">
+                                    <i class="fas fa-hourglass-half text-gray-600 mr-3 mt-1"></i>
+                                    <div>
+                                        <strong>Tokens de acceso:</strong> Se eliminan automáticamente cuando expiran o cuando cierras sesión.
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-hourglass-half text-gray-600 mr-3 mt-1"></i>
+                                    <div>
+                                        <strong>Contenido de emails:</strong> No se almacena permanentemente. Solo se procesa temporalmente durante la generación de respuestas.
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-hourglass-half text-gray-600 mr-3 mt-1"></i>
+                                    <div>
+                                        <strong>Información de sesión:</strong> Se elimina cuando cierras sesión o después de 60 minutos de inactividad.
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cambios a esta Política -->
+            <section class="mb-12">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="flex-shrink-0 w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-sync text-orange-600 text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">8. Cambios a esta Política</h2>
+                        <p class="text-gray-700 leading-relaxed">
+                            Nos reservamos el derecho de actualizar esta Política de Privacidad en cualquier momento. 
+                            Te notificaremos sobre cambios significativos publicando la nueva política en esta página y actualizando la fecha de "Última actualización".
+                        </p>
+                        <p class="text-gray-700 leading-relaxed mt-4">
+                            Te recomendamos revisar esta política periódicamente para estar informado sobre cómo protegemos tu información.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contacto -->
+            <section class="mb-8">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="flex-shrink-0 w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-envelope text-primary-600 text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">9. Contacto</h2>
+                        <div class="bg-primary-50 rounded-lg p-6 border border-primary-200">
+                            <p class="text-gray-700 mb-4">
+                                Si tienes preguntas, inquietudes o solicitudes relacionadas con esta Política de Privacidad o el manejo de tus datos personales, puedes contactarnos:
+                            </p>
+                            <div class="space-y-2 text-gray-700">
+                                <div class="flex items-center">
+                                    <i class="fas fa-envelope text-primary-600 mr-3"></i>
+                                    <span><strong>Email:</strong> privacidad@emailaireplyassistant.com</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-globe text-primary-600 mr-3"></i>
+                                    <span><strong>Sitio web:</strong> <a href="/" class="text-primary-600 hover:underline">www.emailaireplyassistant.com</a></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer de la página -->
+            <div class="border-t border-gray-200 pt-8 mt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p class="text-sm text-gray-600">
+                        <i class="fas fa-shield-alt text-primary-600 mr-2"></i>
+                        Tu privacidad es importante para nosotros
+                    </p>
+                    <a href="/" class="inline-flex items-center px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Volver al inicio
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

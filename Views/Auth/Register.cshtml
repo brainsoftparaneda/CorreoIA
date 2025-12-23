@@ -1,0 +1,188 @@
+@model EmailAIReplyAssistant.Models.Requests.RegisterRequest
+@{
+    ViewData["Title"] = "Registro";
+}
+
+<div class="min-h-screen bg-gradient-to-br from-primary-50 via-purple-50 to-primary-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Crear Cuenta</h2>
+                <p class="mt-2 text-sm text-gray-600">Regístrate para comenzar a usar EmailAI Reply Assistant</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <div class="mb-4 bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                        <p class="text-red-700">@ViewBag.Error</p>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(ViewBag.Success))
+            {
+                <div class="mb-4 bg-green-50 border-l-4 border-green-400 p-4 rounded-r-lg">
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-green-600 mr-3"></i>
+                        <p class="text-green-700">@ViewBag.Success</p>
+                    </div>
+                </div>
+            }
+
+            <form asp-action="Register" method="post" class="space-y-6">
+                <div>
+                    <label asp-for="Email" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-envelope mr-1"></i>Email
+                    </label>
+                    <input asp-for="Email" type="email" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                           placeholder="tu@email.com" />
+                    <span asp-validation-for="Email" class="text-red-600 text-sm mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Name" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-user mr-1"></i>Nombre (Opcional)
+                    </label>
+                    <input asp-for="Name" type="text" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                           placeholder="Tu nombre" />
+                </div>
+
+                <div>
+                    <label asp-for="Password" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-lock mr-1"></i>Contraseña
+                    </label>
+                    <input asp-for="Password" type="password" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                           placeholder="Mínimo 6 caracteres" />
+                    <span asp-validation-for="Password" class="text-red-600 text-sm mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="ConfirmPassword" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-lock mr-1"></i>Confirmar Contraseña
+                    </label>
+                    <input asp-for="ConfirmPassword" type="password" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                           placeholder="Repite tu contraseña" />
+                    <span asp-validation-for="ConfirmPassword" class="text-red-600 text-sm mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="PlanType" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-tag mr-1"></i>Plan
+                    </label>
+                    <select asp-for="PlanType" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                        <option value="free">Gratis</option>
+                        <option value="basic">Básico</option>
+                        <option value="premium">Premium</option>
+                    </select>
+                </div>
+
+                <button type="submit" 
+                        class="w-full bg-gradient-to-r from-primary-600 to-primary-700 text-white py-3 px-4 rounded-lg font-semibold hover:shadow-lg transition-all duration-300 hover:scale-105">
+                    <i class="fas fa-user-plus mr-2"></i>Registrarse
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600">
+                    ¿Ya tienes una cuenta?
+                    <a asp-action="Login" class="text-primary-600 hover:text-primary-700 font-semibold">
+                        Inicia sesión aquí
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Validación en tiempo real
+        document.addEventListener('DOMContentLoaded', function() {
+            const emailInput = document.querySelector('input[name="Email"]');
+            const passwordInput = document.querySelector('input[name="Password"]');
+            const confirmPasswordInput = document.querySelector('input[name="ConfirmPassword"]');
+            
+            // Validar email en tiempo real
+            if (emailInput) {
+                emailInput.addEventListener('blur', function() {
+                    const email = this.value.trim();
+                    const emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+                    const errorSpan = this.parentElement.querySelector('span[asp-validation-for="Email"]');
+                    
+                    if (email && !emailRegex.test(email)) {
+                        if (errorSpan) {
+                            errorSpan.textContent = 'Email inválido';
+                            errorSpan.style.display = 'block';
+                        }
+                        this.classList.add('border-red-500');
+                    } else {
+                        if (errorSpan) {
+                            errorSpan.textContent = '';
+                            errorSpan.style.display = 'none';
+                        }
+                        this.classList.remove('border-red-500');
+                    }
+                });
+            }
+            
+            // Validar contraseña en tiempo real
+            if (passwordInput) {
+                passwordInput.addEventListener('input', function() {
+                    const password = this.value;
+                    const errorSpan = this.parentElement.querySelector('span[asp-validation-for="Password"]');
+                    
+                    if (password.length > 0 && password.length < 6) {
+                        if (errorSpan) {
+                            errorSpan.textContent = 'La contraseña debe tener al menos 6 caracteres';
+                            errorSpan.style.display = 'block';
+                        }
+                        this.classList.add('border-red-500');
+                    } else {
+                        if (errorSpan) {
+                            errorSpan.textContent = '';
+                            errorSpan.style.display = 'none';
+                        }
+                        this.classList.remove('border-red-500');
+                    }
+                    
+                    // Validar confirmación de contraseña
+                    if (confirmPasswordInput && confirmPasswordInput.value) {
+                        confirmPasswordInput.dispatchEvent(new Event('input'));
+                    }
+                });
+            }
+            
+            // Validar confirmación de contraseña en tiempo real
+            if (confirmPasswordInput) {
+                confirmPasswordInput.addEventListener('input', function() {
+                    const password = passwordInput?.value || '';
+                    const confirmPassword = this.value;
+                    const errorSpan = this.parentElement.querySelector('span[asp-validation-for="ConfirmPassword"]');
+                    
+                    if (confirmPassword && password !== confirmPassword) {
+                        if (errorSpan) {
+                            errorSpan.textContent = 'Las contraseñas no coinciden';
+                            errorSpan.style.display = 'block';
+                        }
+                        this.classList.add('border-red-500');
+                    } else {
+                        if (errorSpan) {
+                            errorSpan.textContent = '';
+                            errorSpan.style.display = 'none';
+                        }
+                        this.classList.remove('border-red-500');
+                    }
+                });
+            }
+        });
+    </script>
+}
+

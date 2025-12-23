@@ -1,0 +1,205 @@
+@{
+    ViewData["Title"] = "Planes y Precios";
+}
+
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-rocket text-primary-600 mr-3"></i>
+                Elige tu Plan
+            </h1>
+            <p class="text-xl text-gray-600">Selecciona el plan que mejor se adapte a tus necesidades</p>
+        </div>
+
+        <!-- Plans Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12" id="plansContainer">
+            <!-- Plans will be loaded here -->
+        </div>
+
+        <!-- Purchase Form Modal -->
+        <div id="purchaseModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+            <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white">
+                <div class="mt-3">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-gray-900" id="modalPlanName">Comprar Plan</h3>
+                        <button onclick="closePurchaseModal()" class="text-gray-400 hover:text-gray-600" type="button">
+                            <i class="fas fa-times text-gray-600"></i>
+                        </button>
+                    </div>
+                    <form id="purchaseForm" onsubmit="createPurchase(event)">
+                        <input type="hidden" id="selectedPlanId" name="planId">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                            <input type="email" id="customerEmail" name="email" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 bg-white">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nombre</label>
+                            <input type="text" id="customerName" name="name" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 bg-white">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Empresa</label>
+                            <input type="text" id="customerCompany" name="company" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 bg-white">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                            <input type="text" id="customerPhone" name="phone" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 bg-white">
+                        </div>
+                        <div class="mb-4 p-4 bg-primary-50 rounded-lg">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-700 font-medium">Total:</span>
+                                <span class="text-primary-600 font-bold text-xl" id="modalPlanPrice">$0</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <button type="submit" class="flex-1 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium">
+                                <i class="fas fa-credit-card mr-2"></i>Continuar al Pago
+                            </button>
+                            <button type="button" onclick="closePurchaseModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 z-50 flex items-center justify-center">
+            <div class="bg-white rounded-lg p-8 text-center">
+                <i class="fas fa-spinner fa-spin text-primary-600 text-4xl mb-4"></i>
+                <p class="text-gray-700 font-medium">Procesando tu compra...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const plans = [
+            { id: 'starter', name: 'Plan Starter', credits: 1000, price: 8000, description: 'Ideal para comenzar', icon: 'fa-star', color: 'blue' },
+            { id: 'professional', name: 'Plan Professional', credits: 5000, price: 25000, description: 'Para uso profesional', icon: 'fa-briefcase', color: 'purple' },
+            { id: 'enterprise', name: 'Plan Enterprise', credits: 15000, price: 100000, description: 'Para empresas', icon: 'fa-building', color: 'green' }
+        ];
+
+        function formatPrice(price) {
+            return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(price);
+        }
+
+        function renderPlans() {
+            const container = document.getElementById('plansContainer');
+            container.innerHTML = plans.map(plan => `
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-shadow border-2 border-transparent hover:border-primary-300">
+                    <div class="bg-gradient-to-r from-${plan.color}-500 to-${plan.color}-600 p-6 text-white text-center">
+                        <i class="fas ${plan.icon} text-4xl mb-4"></i>
+                        <h3 class="text-2xl font-bold mb-2">${plan.name}</h3>
+                        <p class="text-${plan.color}-100">${plan.description}</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-center mb-6">
+                            <div class="text-4xl font-bold text-gray-900 mb-2">${formatPrice(plan.price)}</div>
+                            <div class="text-gray-600">${plan.credits.toLocaleString('es-CL')} créditos</div>
+                        </div>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>${plan.credits.toLocaleString('es-CL')} créditos IA</span>
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>Válido por 1 año</span>
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>Soporte por email</span>
+                            </li>
+                        </ul>
+                        <button onclick="openPurchaseModal('${plan.id}')" 
+                                class="w-full px-6 py-3 bg-gradient-to-r from-${plan.color}-600 to-${plan.color}-700 text-white rounded-lg font-semibold hover:from-${plan.color}-700 hover:to-${plan.color}-800 transition-all shadow-lg hover:shadow-xl">
+                            <i class="fas fa-shopping-cart mr-2"></i>Seleccionar Plan
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openPurchaseModal(planId) {
+            const plan = plans.find(p => p.id === planId);
+            if (!plan) return;
+
+            document.getElementById('selectedPlanId').value = plan.id;
+            document.getElementById('modalPlanName').textContent = `Comprar ${plan.name}`;
+            document.getElementById('modalPlanPrice').textContent = formatPrice(plan.price);
+            document.getElementById('purchaseModal').classList.remove('hidden');
+        }
+
+        function closePurchaseModal() {
+            document.getElementById('purchaseModal').classList.add('hidden');
+            document.getElementById('purchaseForm').reset();
+        }
+
+        async function createPurchase(event) {
+            event.preventDefault();
+            
+            const formData = {
+                planId: document.getElementById('selectedPlanId').value,
+                email: document.getElementById('customerEmail').value,
+                name: document.getElementById('customerName').value,
+                company: document.getElementById('customerCompany').value,
+                phone: document.getElementById('customerPhone').value
+            };
+
+            // Validación básica
+            if (!formData.planId || !formData.email) {
+                alert('Por favor, completa todos los campos requeridos.');
+                return;
+            }
+
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+
+            try {
+                const response = await fetch('/purchase/create', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                // Verificar si la respuesta es JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('Respuesta no JSON:', text);
+                    throw new Error('El servidor devolvió una respuesta inválida. Por favor, intenta nuevamente.');
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || `Error del servidor: ${response.status}`);
+                }
+
+                if (data.success && data.checkoutUrl) {
+                    // Redirigir a Flow
+                    window.location.href = data.checkoutUrl;
+                } else {
+                    alert('Error: ' + (data.error || 'No se pudo crear la compra'));
+                    document.getElementById('loadingOverlay').classList.add('hidden');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al procesar la compra: ' + error.message + '. Por favor, intenta nuevamente.');
+                document.getElementById('loadingOverlay').classList.add('hidden');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', renderPlans);
+    </script>
+}

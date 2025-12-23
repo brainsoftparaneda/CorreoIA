@@ -1,0 +1,158 @@
+@{
+    var userName = Context.Session.GetString("UserName") ?? Context.Session.GetString("UserEmail") ?? "Usuario";
+    var userEmail = Context.Session.GetString("UserEmail") ?? "";
+    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+    
+    // Mapeo de rutas a breadcrumbs
+    var breadcrumbs = new Dictionary<string, (string Label, string Path)[]>
+    {
+        { "Dashboard", new[] { ("Dashboard", "/home/dashboard"), ("Principal", "") } },
+        { "Inbox", new[] { ("Bandeja", "/email/inbox"), ("Entrada", "") } },
+        { "Rules", new[] { ("Automatización", "/automation/rules"), ("Reglas", "") } },
+        { "CreateRule", new[] { ("Automatización", "/automation/rules"), ("Crear Regla", "") } },
+        { "CreateRuleWizard", new[] { ("Automatización", "/automation/rules"), ("Asistente", "") } },
+        { "Models", new[] { ("Modelos IA", "/ai/models"), ("Lista", "") } },
+        { "CreateModel", new[] { ("Modelos IA", "/ai/models"), ("Crear Modelo", "") } },
+        { "ModelDetails", new[] { ("Modelos IA", "/ai/models"), ("Detalles", "") } },
+        { "Create", new[] { 
+            (currentController == "Template" ? ("Templates", "/templates") : 
+             currentController == "Integration" ? ("Integraciones", "/integrations") : 
+             ("Principal", "/")), 
+            (currentController == "Template" ? ("Crear Template", "") : 
+             currentController == "Integration" ? ("Nueva Integración", "") : 
+             ("Crear", "")) 
+        } },
+        { "Details", new[] { 
+            (currentController == "Integration" ? ("Integraciones", "/integrations") : ("Principal", "/")), 
+            ("Detalles", "") 
+        } },
+        { "EmailAccounts", new[] { ("Configuración", "/settings"), ("Cuentas de Email", "") } },
+        { "ApiKeys", new[] { ("Configuración", "/settings"), ("API Keys", "") } },
+        { "Index", new[] { 
+            (currentController == "Template" ? "Templates" : 
+             currentController == "Analytics" ? "Analíticas" :
+             currentController == "Integration" ? "Integraciones" :
+             currentController == "Billing" ? "Facturación" :
+             currentController == "Settings" ? "Configuración" : "Inicio", 
+             $"/{currentController?.ToLower() ?? ""}"), 
+            ("Principal", "") 
+        } }
+    };
+    
+    var breadcrumbKey = currentAction;
+    if (!breadcrumbs.ContainsKey(breadcrumbKey) && currentAction == "Index")
+    {
+        breadcrumbKey = "Index";
+    }
+    
+    var breadcrumbItems = breadcrumbs.ContainsKey(breadcrumbKey) 
+        ? breadcrumbs[breadcrumbKey] 
+        : new[] { (currentController ?? "Inicio", $"/{currentController?.ToLower() ?? ""}"), (currentAction ?? "Principal", "") };
+    
+    // Obtener acciones rápidas específicas por vista
+    var showPeriodFilter = currentAction == "Dashboard";
+    var showQuickActions = currentAction == "Dashboard" || currentAction == "Inbox";
+}
+
+@{
+    var userId = Context.Session.GetString("UserId") ?? "";
+}
+<!-- Header Contextual -->
+<header class="bg-white border-b border-gray-200 sticky top-0 z-[100]" data-user-id="@userId">
+    <div class="px-6 py-4">
+        <div class="flex items-center justify-between">
+            <!-- Breadcrumbs -->
+            <nav class="flex items-center space-x-2 text-sm">
+                @foreach (var (label, path) in breadcrumbItems)
+                {
+                    if (!string.IsNullOrEmpty(path))
+                    {
+                        <a href="@path" class="text-gray-500 hover:text-gray-700">@label</a>
+                        <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                    }
+                    else
+                    {
+                        <span class="text-gray-900 font-medium">@label</span>
+                    }
+                }
+            </nav>
+            
+            <!-- Acciones Rápidas y Notificaciones -->
+            <div class="flex items-center space-x-4">
+                @if (showPeriodFilter)
+                {
+                    <!-- Filtro de Tiempo -->
+                    <select id="periodFilter" class="px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent text-gray-900">
+                        <option value="day">Hoy</option>
+                        <option value="week" selected>Esta Semana</option>
+                        <option value="month">Este Mes</option>
+                        <option value="year">Este Año</option>
+                    </select>
+                }
+                
+                <!-- Notificaciones -->
+                <div class="relative" id="notificationBellContainer">
+                    <!-- La campanilla se renderizará aquí automáticamente -->
+                </div>
+                
+                <!-- Gestión de Cuentas de Email -->
+                <div class="relative" id="emailAccountsContainer">
+                    <button id="emailAccountsButton" 
+                            onclick="toggleEmailAccountsDropdown()"
+                            class="relative p-2 text-gray-600 hover:text-gray-900 transition-colors"
+                            title="Gestionar cuentas de email">
+                        <i class="fas fa-envelope text-xl"></i>
+                        <span id="emailAccountsBadge" class="hidden absolute top-0 right-0 bg-primary-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                            0
+                        </span>
+                    </button>
+                    <div id="emailAccountsDropdown" 
+                         class="hidden fixed w-80 bg-white rounded-lg shadow-xl border border-gray-200"
+                         style="display: none; z-index: 999999; background-color: #ffffff !important; opacity: 1 !important;">
+                        <div class="p-4 border-b border-gray-200">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-gray-900">Cuentas de Email</h3>
+                                <button onclick="showAddAccountModal()" 
+                                        class="px-3 py-1 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm">
+                                    <i class="fas fa-plus mr-1"></i>Agregar
+                                </button>
+                            </div>
+                        </div>
+                        <div id="emailAccountsList" class="max-h-96 overflow-y-auto">
+                            <div class="p-8 text-center text-gray-500">
+                                <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                                <p>Cargando cuentas...</p>
+                            </div>
+                        </div>
+                        <div class="p-4 border-t border-gray-200 text-center">
+                            <a href="/settings/email-accounts" class="text-primary-600 hover:text-primary-700 text-sm font-medium">
+                                Gestionar todas las cuentas
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Perfil -->
+                <div class="flex items-center space-x-3">
+                    <div class="text-right hidden md:block">
+                        <p class="text-sm font-medium text-gray-900">@userName</p>
+                        @if (!string.IsNullOrEmpty(userEmail) && userEmail != userName)
+                        {
+                            <p class="text-xs text-gray-500">@userEmail</p>
+                        }
+                    </div>
+                    <div class="w-10 h-10 bg-gradient-to-r from-primary-600 to-primary-700 rounded-full flex items-center justify-center text-white font-semibold">
+                        @{
+                            var initial = !string.IsNullOrEmpty(userName) && userName.Length > 0 
+                                ? userName.Substring(0, 1).ToUpper() 
+                                : "U";
+                        }
+                        @initial
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+

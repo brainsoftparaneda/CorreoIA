@@ -1,0 +1,229 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Email AI Dashboard</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="~/lib/font-awesome/css/all.min.css" asp-append-version="true">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (CDN) con configuración -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- SignalR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.0/signalr.min.js"></script>
+    
+    <style>
+        :root {
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 80px;
+        }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            transition: width 0.3s ease;
+        }
+        
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+        
+        .main-content {
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.3s ease;
+        }
+        
+        .main-content.sidebar-collapsed {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+        
+        @@media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .sparkline {
+            height: 40px;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+            border-color: rgb(37, 99, 235);
+        }
+    </style>
+</head>
+<body class="bg-gray-50" data-user-id="@(ViewBag.UserId ?? "")">
+    <!-- Sidebar Colapsable -->
+    <aside id="sidebar" class="sidebar fixed left-0 top-0 h-full bg-white border-r border-gray-200 shadow-lg z-40">
+        <div class="flex flex-col h-full">
+            <!-- Logo y Toggle -->
+            <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3" id="logoContainer">
+                    <i class="fas fa-robot text-primary-600 text-2xl"></i>
+                    <span class="font-bold text-xl text-gray-900" id="logoText">Email AI</span>
+                </div>
+                <button id="sidebarToggle" class="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-bars text-gray-600"></i>
+                </button>
+            </div>
+            
+            <!-- Navegación -->
+            <nav class="flex-1 overflow-y-auto p-4 space-y-2">
+                <a href="/home/dashboard" class="flex items-center space-x-3 p-3 rounded-lg bg-primary-50 text-primary-700 font-medium">
+                    <i class="fas fa-tachometer-alt w-5"></i>
+                    <span id="navDashboard">Dashboard</span>
+                </a>
+                <a href="/email/inbox" class="flex items-center space-x-3 p-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-inbox w-5"></i>
+                    <span id="navInbox">Bandeja</span>
+                </a>
+                <a href="/automation/rules" class="flex items-center space-x-3 p-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-cogs w-5"></i>
+                    <span id="navAutomation">Automatización</span>
+                </a>
+                <a href="/ai/models" class="flex items-center space-x-3 p-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-brain w-5"></i>
+                    <span id="navAIModels">Modelos IA</span>
+                </a>
+                <a href="/templates" class="flex items-center space-x-3 p-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-file-alt w-5"></i>
+                    <span id="navTemplates">Templates</span>
+                </a>
+                <a href="/analytics" class="flex items-center space-x-3 p-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span id="navAnalytics">Analíticas</span>
+                </a>
+                <a href="/integrations" class="flex items-center space-x-3 p-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-plug w-5"></i>
+                    <span id="navIntegrations">Integraciones</span>
+                </a>
+                <a href="/billing/subscription" class="flex items-center space-x-3 p-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-credit-card w-5"></i>
+                    <span id="navBilling">Facturación</span>
+                </a>
+            </nav>
+            
+            <!-- Footer Sidebar -->
+            <div class="p-4 border-t border-gray-200">
+                <a href="/auth/logout" class="flex items-center space-x-3 p-3 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                    <i class="fas fa-sign-out-alt w-5"></i>
+                    <span id="navLogout">Cerrar Sesión</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div id="mainContent" class="main-content min-h-screen">
+        <!-- Header Contextual -->
+        @await Html.PartialAsync("_ContextualHeader")
+
+        <!-- Render Body -->
+        @RenderBody()
+    </div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-30 md:hidden"></div>
+
+    
+    <!-- Scripts que pueden causar conflictos - SOLO si no están ya en el layout -->
+    @if (!IsSectionDefined("NoNotificationBell"))
+    {
+        <script src="~/js/notification-bell.js" asp-append-version="true"></script>
+    }
+    
+    @if (!IsSectionDefined("NoEmailAccountsHeader"))
+    {
+        <script src="~/js/email-accounts-header.js" asp-append-version="true"></script>
+    }
+    
+    @RenderSection("Scripts", required: false)
+    
+    <script>
+        // Sidebar toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('collapsed');
+                    mainContent.classList.toggle('sidebar-collapsed');
+                });
+            }
+            
+            // Mobile menu
+            if (sidebarOverlay) {
+                sidebarOverlay.addEventListener('click', function() {
+                    sidebar.classList.remove('open');
+                    sidebarOverlay.classList.add('hidden');
+                });
+            }
+            
+            // Close sidebar on mobile when clicking outside
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth <= 768 && 
+                    !sidebar.contains(event.target) && 
+                    !event.target.closest('#mobileMenuButton')) {
+                    sidebar.classList.remove('open');
+                    if (sidebarOverlay) sidebarOverlay.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

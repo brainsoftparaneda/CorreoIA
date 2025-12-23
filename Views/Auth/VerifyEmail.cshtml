@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Verificar Email";
+}
+
+<div class="min-h-screen bg-gradient-to-br from-primary-50 via-purple-50 to-primary-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full">
+        <div class="bg-white rounded-2xl shadow-xl p-8 text-center">
+            @if (!string.IsNullOrEmpty(ViewBag.Success))
+            {
+                <div class="mb-6">
+                    <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-4">
+                        <i class="fas fa-check-circle text-green-600 text-4xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">¡Email Verificado!</h2>
+                    <p class="text-gray-600 mb-6">@ViewBag.Success</p>
+                    <a asp-action="Login" 
+                       class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-lg font-semibold hover:shadow-lg transition-all duration-300">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Iniciar Sesión
+                    </a>
+                </div>
+            }
+            else if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <div class="mb-6">
+                    <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-4">
+                        <i class="fas fa-times-circle text-red-600 text-4xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Error de Verificación</h2>
+                    <p class="text-gray-600 mb-6">@ViewBag.Error</p>
+                    <div class="space-y-3">
+                        <a asp-action="Login" 
+                           class="inline-flex items-center px-6 py-3 bg-gray-600 text-white rounded-lg font-semibold hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Ir al Login
+                        </a>
+                        <a asp-action="Register" 
+                           class="block text-primary-600 hover:text-primary-700 font-semibold">
+                            Crear nueva cuenta
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

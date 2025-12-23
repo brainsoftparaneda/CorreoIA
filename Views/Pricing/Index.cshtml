@@ -1,0 +1,455 @@
+@{
+    ViewData["Title"] = "Precios";
+}
+
+<div class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 py-12 md:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                Elige el plan perfecto para ti
+            </h1>
+            <p class="text-xl text-gray-600 mb-8">
+                Comienza gratis y escala según tus necesidades
+            </p>
+            
+            <!-- Toggle Mensual/Anual -->
+            <div class="flex items-center justify-center gap-4 mb-8">
+                <span class="text-sm font-medium text-gray-700">Mensual</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="billingToggle" class="sr-only peer" onchange="toggleBilling()">
+                    <div class="w-14 h-8 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-7 after:w-7 after:transition-all peer-checked:bg-primary-600"></div>
+                </label>
+                <span class="text-sm font-medium text-gray-700">Anual</span>
+                <span id="savingsBadge" class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold hidden">
+                    Ahorra hasta <span id="savingsAmount">20%</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Cards de Precios -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            <!-- Plan Free -->
+            <div class="bg-white rounded-2xl shadow-lg border-2 border-gray-200 p-8 relative hover:shadow-xl transition-all duration-300">
+                <div class="text-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Free</h3>
+                    <p class="text-gray-600 text-sm mb-4">Perfecto para empezar</p>
+                    <div class="mb-4">
+                        <span class="text-4xl font-bold text-gray-900" id="freePrice">$0</span>
+                        <span class="text-gray-600">/mes</span>
+                    </div>
+                </div>
+                <ul class="space-y-4 mb-8">
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">100 emails/mes</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">10 sugerencias IA/mes</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">3 reglas de automatización</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">1 modelo IA</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">1 cuenta de email</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">Soporte comunitario</span>
+                    </li>
+                </ul>
+                <button onclick="selectPlan('free')" 
+                        class="w-full px-6 py-3 border-2 border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+                    Comenzar Gratis
+                </button>
+            </div>
+
+            <!-- Plan Basic (Más Popular) -->
+            <div class="bg-white rounded-2xl shadow-2xl border-4 border-primary-500 p-8 relative transform scale-105 hover:scale-110 transition-all duration-300 popular-plan">
+                <!-- Badge "Más Popular" -->
+                <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                    <span class="px-4 py-1 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-full text-sm font-bold shadow-lg animate-pulse">
+                        <i class="fas fa-star mr-1"></i>Más Popular
+                    </span>
+                </div>
+                
+                <div class="text-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Basic</h3>
+                    <p class="text-gray-600 text-sm mb-4">Ideal para uso personal</p>
+                    <div class="mb-4">
+                        <span class="text-4xl font-bold text-gray-900" id="basicPrice">$9.99</span>
+                        <span class="text-gray-600">/mes</span>
+                        <div class="text-sm text-gray-500 mt-1" id="basicAnnualPrice">$99.99/año</div>
+                    </div>
+                    <div class="mb-2">
+                        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">
+                            <i class="fas fa-gift mr-1"></i>14 días gratis
+                        </span>
+                    </div>
+                </div>
+                <ul class="space-y-4 mb-8">
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">1,000 emails/mes</span>
+                        <i class="fas fa-info-circle text-gray-400 ml-2 cursor-help" 
+                           data-tooltip="Procesa hasta 1,000 emails por mes"></i>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">100 sugerencias IA/mes</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">20 reglas de automatización</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">5 modelos IA</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">3 cuentas de email</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700">Soporte por email</span>
+                    </li>
+                </ul>
+                <button onclick="selectPlan('basic')" 
+                        class="w-full px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-lg font-semibold hover:from-primary-700 hover:to-primary-800 transition-all shadow-lg transform hover:scale-105">
+                    <i class="fas fa-rocket mr-2"></i>Comenzar Prueba Gratis
+                </button>
+            </div>
+
+            <!-- Plan Premium -->
+            <div class="bg-white rounded-2xl shadow-lg border-2 border-gray-200 p-8 relative hover:shadow-xl transition-all duration-300">
+                <div class="text-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Premium</h3>
+                    <p class="text-gray-600 text-sm mb-4">Para profesionales</p>
+                    <div class="mb-4">
+                        <span class="text-4xl font-bold text-gray-900" id="premiumPrice">$29.99</span>
+                        <span class="text-gray-600">/mes</span>
+                        <div class="text-sm text-gray-500 mt-1" id="premiumAnnualPrice">$299.99/año</div>
+                    </div>
+                    <div class="mb-2">
+                        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">
+                            <i class="fas fa-gift mr-1"></i>14 días gratis
+                        </span>
+                    </div>
+                </div>
+                <ul class="space-y-4 mb-8">
+                    <li class="flex items-start">
+                        <i class="fas fa-infinity text-primary-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700 font-semibold">Emails ilimitados</span>
+                        <i class="fas fa-info-circle text-gray-400 ml-2 cursor-help" 
+                           data-tooltip="Sin límite de emails procesados"></i>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-infinity text-primary-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700 font-semibold">Sugerencias IA ilimitadas</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-infinity text-primary-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700 font-semibold">Reglas ilimitadas</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-infinity text-primary-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700 font-semibold">Modelos IA ilimitados</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-infinity text-primary-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700 font-semibold">Cuentas ilimitadas</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700 font-semibold">Soporte prioritario</span>
+                        <i class="fas fa-info-circle text-gray-400 ml-2 cursor-help" 
+                           data-tooltip="Respuesta en menos de 24 horas"></i>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span class="text-gray-700 font-semibold">API avanzada</span>
+                    </li>
+                </ul>
+                <button onclick="selectPlan('premium')" 
+                        class="w-full px-6 py-3 bg-gray-900 text-white rounded-lg font-semibold hover:bg-gray-800 transition-colors">
+                    Comenzar Prueba Gratis
+                </button>
+            </div>
+        </div>
+
+        <!-- Calculadora de Ahorro -->
+        <div class="bg-gradient-to-r from-primary-600 to-primary-700 rounded-2xl shadow-xl p-8 mb-16 text-white">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold mb-2">Calculadora de Ahorro</h2>
+                <p class="text-primary-100">Descubre cuánto puedes ahorrar con el plan anual</p>
+            </div>
+            <div class="max-w-md mx-auto">
+                <div class="bg-white bg-opacity-20 rounded-lg p-6 backdrop-blur-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-lg">Plan seleccionado:</span>
+                        <select id="calculatorPlan" 
+                                class="px-4 py-2 bg-white text-gray-900 rounded-lg font-semibold"
+                                onchange="calculateSavings()">
+                            <option value="basic">Basic</option>
+                            <option value="premium">Premium</option>
+                        </select>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span>Costo mensual:</span>
+                            <span class="font-bold" id="monthlyCost">$9.99/mes</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Costo anual:</span>
+                            <span class="font-bold" id="annualCost">$99.99/año</span>
+                        </div>
+                        <div class="border-t border-white border-opacity-30 pt-3 mt-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-lg font-semibold">Ahorro total:</span>
+                                <span class="text-2xl font-bold" id="totalSavings">$19.89</span>
+                            </div>
+                            <div class="text-sm text-primary-100 mt-1">
+                                <span id="savingsPercentage">17%</span> de descuento
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla Comparativa (Para Enterprise) -->
+        <div class="bg-white rounded-2xl shadow-lg p-8 mb-16">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Comparación de Planes</h2>
+                <p class="text-gray-600">Compara todas las características en detalle</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b-2 border-gray-200">
+                            <th class="text-left py-4 px-6 font-semibold text-gray-900">Característica</th>
+                            <th class="text-center py-4 px-6 font-semibold text-gray-900">Free</th>
+                            <th class="text-center py-4 px-6 font-semibold text-primary-600 bg-primary-50">Basic</th>
+                            <th class="text-center py-4 px-6 font-semibold text-gray-900">Premium</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="py-4 px-6">
+                                <span class="font-medium text-gray-900">Emails por mes</span>
+                                <i class="fas fa-info-circle text-gray-400 ml-2 cursor-help" 
+                                   data-tooltip="Número máximo de emails que puedes procesar"></i>
+                            </td>
+                            <td class="py-4 px-6 text-center text-gray-700">100</td>
+                            <td class="py-4 px-6 text-center text-primary-600 font-semibold bg-primary-50">1,000</td>
+                            <td class="py-4 px-6 text-center text-gray-700 font-semibold">
+                                <i class="fas fa-infinity text-primary-500"></i> Ilimitado
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="py-4 px-6">
+                                <span class="font-medium text-gray-900">Sugerencias IA</span>
+                            </td>
+                            <td class="py-4 px-6 text-center text-gray-700">10/mes</td>
+                            <td class="py-4 px-6 text-center text-primary-600 font-semibold bg-primary-50">100/mes</td>
+                            <td class="py-4 px-6 text-center text-gray-700 font-semibold">
+                                <i class="fas fa-infinity text-primary-500"></i> Ilimitado
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="py-4 px-6">
+                                <span class="font-medium text-gray-900">Reglas de Automatización</span>
+                            </td>
+                            <td class="py-4 px-6 text-center text-gray-700">3</td>
+                            <td class="py-4 px-6 text-center text-primary-600 font-semibold bg-primary-50">20</td>
+                            <td class="py-4 px-6 text-center text-gray-700 font-semibold">
+                                <i class="fas fa-infinity text-primary-500"></i> Ilimitado
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="py-4 px-6">
+                                <span class="font-medium text-gray-900">Modelos IA</span>
+                            </td>
+                            <td class="py-4 px-6 text-center text-gray-700">1</td>
+                            <td class="py-4 px-6 text-center text-primary-600 font-semibold bg-primary-50">5</td>
+                            <td class="py-4 px-6 text-center text-gray-700 font-semibold">
+                                <i class="fas fa-infinity text-primary-500"></i> Ilimitado
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="py-4 px-6">
+                                <span class="font-medium text-gray-900">Cuentas de Email</span>
+                            </td>
+                            <td class="py-4 px-6 text-center text-gray-700">1</td>
+                            <td class="py-4 px-6 text-center text-primary-600 font-semibold bg-primary-50">3</td>
+                            <td class="py-4 px-6 text-center text-gray-700 font-semibold">
+                                <i class="fas fa-infinity text-primary-500"></i> Ilimitado
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="py-4 px-6">
+                                <span class="font-medium text-gray-900">Soporte</span>
+                            </td>
+                            <td class="py-4 px-6 text-center text-gray-700">Comunitario</td>
+                            <td class="py-4 px-6 text-center text-primary-600 font-semibold bg-primary-50">Email</td>
+                            <td class="py-4 px-6 text-center text-gray-700 font-semibold">Prioritario</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="py-4 px-6">
+                                <span class="font-medium text-gray-900">API Avanzada</span>
+                            </td>
+                            <td class="py-4 px-6 text-center text-gray-400">
+                                <i class="fas fa-times"></i>
+                            </td>
+                            <td class="py-4 px-6 text-center text-gray-400 bg-primary-50">
+                                <i class="fas fa-times"></i>
+                            </td>
+                            <td class="py-4 px-6 text-center text-green-600 font-semibold">
+                                <i class="fas fa-check"></i>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="py-4 px-6">
+                                <span class="font-medium text-gray-900">Período de Prueba</span>
+                            </td>
+                            <td class="py-4 px-6 text-center text-gray-400">
+                                <i class="fas fa-times"></i>
+                            </td>
+                            <td class="py-4 px-6 text-center text-green-600 font-semibold bg-primary-50">14 días</td>
+                            <td class="py-4 px-6 text-center text-green-600 font-semibold">14 días</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- FAQ -->
+        <div class="bg-white rounded-2xl shadow-lg p-8 mb-16">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Preguntas Frecuentes</h2>
+                <p class="text-gray-600">Todo lo que necesitas saber sobre nuestros planes</p>
+            </div>
+            <div class="max-w-3xl mx-auto space-y-4">
+                <div class="faq-item border border-gray-200 rounded-lg overflow-hidden">
+                    <button onclick="toggleFAQ(this)" 
+                            class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors">
+                        <span class="font-semibold text-gray-900">¿Puedo cambiar de plan en cualquier momento?</span>
+                        <i class="fas fa-chevron-down text-gray-400 transition-transform"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-4 text-gray-600">
+                        Sí, puedes cambiar de plan en cualquier momento. Los cambios se aplicarán en tu próximo ciclo de facturación. Si cambias a un plan superior, tendrás acceso inmediato a las nuevas características.
+                    </div>
+                </div>
+                
+                <div class="faq-item border border-gray-200 rounded-lg overflow-hidden">
+                    <button onclick="toggleFAQ(this)" 
+                            class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors">
+                        <span class="font-semibold text-gray-900">¿Qué pasa si excedo los límites de mi plan?</span>
+                        <i class="fas fa-chevron-down text-gray-400 transition-transform"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-4 text-gray-600">
+                        Si excedes los límites de tu plan, recibirás una notificación. Podrás continuar usando el servicio, pero te recomendaremos actualizar a un plan superior para evitar interrupciones.
+                    </div>
+                </div>
+                
+                <div class="faq-item border border-gray-200 rounded-lg overflow-hidden">
+                    <button onclick="toggleFAQ(this)" 
+                            class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors">
+                        <span class="font-semibold text-gray-900">¿Ofrecen descuentos para equipos o empresas?</span>
+                        <i class="fas fa-chevron-down text-gray-400 transition-transform"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-4 text-gray-600">
+                        Sí, ofrecemos planes empresariales personalizados con descuentos por volumen. Contacta con nuestro equipo de ventas para más información sobre precios y características específicas para tu organización.
+                    </div>
+                </div>
+                
+                <div class="faq-item border border-gray-200 rounded-lg overflow-hidden">
+                    <button onclick="toggleFAQ(this)" 
+                            class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors">
+                        <span class="font-semibold text-gray-900">¿Puedo cancelar mi suscripción en cualquier momento?</span>
+                        <i class="fas fa-chevron-down text-gray-400 transition-transform"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-4 text-gray-600">
+                        Sí, puedes cancelar tu suscripción en cualquier momento sin penalizaciones. Tu acceso continuará hasta el final del período de facturación actual, y no se realizarán más cargos.
+                    </div>
+                </div>
+                
+                <div class="faq-item border border-gray-200 rounded-lg overflow-hidden">
+                    <button onclick="toggleFAQ(this)" 
+                            class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors">
+                        <span class="font-semibold text-gray-900">¿Qué métodos de pago aceptan?</span>
+                        <i class="fas fa-chevron-down text-gray-400 transition-transform"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-4 text-gray-600">
+                        Aceptamos todas las tarjetas de crédito y débito principales (Visa, Mastercard, American Express), así como PayPal. Todos los pagos se procesan de forma segura a través de Stripe.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Final -->
+        <div class="text-center">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">¿Listo para comenzar?</h2>
+            <p class="text-xl text-gray-600 mb-8">Únete a miles de usuarios que ya están aumentando su productividad</p>
+            <a href="/auth/register" 
+               class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-lg font-semibold text-lg hover:from-primary-700 hover:to-primary-800 transition-all shadow-lg transform hover:scale-105">
+                <i class="fas fa-rocket mr-2"></i>Comenzar Gratis Ahora
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Tooltip Container -->
+<div id="tooltip" class="hidden absolute bg-gray-900 text-white text-sm rounded-lg px-3 py-2 shadow-lg z-50 max-w-xs"></div>
+
+@section Scripts {
+    <script src="~/js/pricing.js" asp-append-version="true"></script>
+}
+
+<style>
+    .popular-plan {
+        position: relative;
+        z-index: 10;
+    }
+    
+    @@keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.8;
+        }
+    }
+    
+    .animate-pulse {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    .faq-content {
+        animation: slideDown 0.3s ease;
+    }
+    
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            max-height: 0;
+        }
+        to {
+            opacity: 1;
+            max-height: 500px;
+        }
+    }
+    
+    .faq-item button.active i {
+        transform: rotate(180deg);
+    }
+</style>
+

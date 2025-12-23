@@ -1,0 +1,355 @@
+@{
+    ViewData["Title"] = "ChatBot - Asistente de IA";
+    var apiKey = ViewBag.ApiKey as string ?? "";
+    var isDemoMode = ViewBag.IsDemoMode as bool? ?? false;
+}
+
+<div class="chatbot-container">
+    <div class="container py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-gradient-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h4 class="mb-0">
+                                    <i class="fas fa-robot me-2"></i>ChatBot - Asistente de IA
+                                </h4>
+                                <small class="opacity-75">
+                                    @if (isDemoMode)
+                                    {
+                                        <span><i class="fas fa-vial me-1"></i>Modo Demo</span>
+                                    }
+                                    else
+                                    {
+                                        <span><i class="fas fa-user-circle me-1"></i>Modo Autenticado</span>
+                                    }
+                                </small>
+                            </div>
+                            <button class="btn btn-light btn-sm" onclick="clearChat()" title="Limpiar chat">
+                                <i class="fas fa-trash me-1"></i>Limpiar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body p-0">
+                        <!-- Área de mensajes -->
+                        <div id="chatMessages" class="chat-messages p-4">
+                            <div class="welcome-message text-center py-5">
+                                <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                                <h5>¡Hola! 👋</h5>
+                                <p class="text-muted">Soy tu asistente de IA. ¿En qué puedo ayudarte hoy?</p>
+                                <div class="suggested-questions mt-4">
+                                    <button class="btn btn-outline-primary btn-sm me-2 mb-2" onclick="sendSuggestedQuestion(this)">
+                                        ¿Cómo puedo usar el asistente de correos?
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm me-2 mb-2" onclick="sendSuggestedQuestion(this)">
+                                        ¿Qué funciones tiene esta aplicación?
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm me-2 mb-2" onclick="sendSuggestedQuestion(this)">
+                                        ¿Cómo genero respuestas automáticas?
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Input de mensaje -->
+                        <div class="chat-input p-3 border-top bg-light">
+                            <form id="chatForm" onsubmit="sendMessage(event)">
+                                <div class="input-group">
+                                    <input 
+                                        type="text" 
+                                        id="messageInput" 
+                                        class="form-control" 
+                                        placeholder="Escribe tu mensaje aquí..." 
+                                        autocomplete="off"
+                                        required>
+                                    <button type="submit" class="btn btn-primary" id="sendButton">
+                                        <i class="fas fa-paper-plane me-1"></i>Enviar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .chatbot-container {
+        min-height: calc(100vh - 200px);
+        background-color: #f8f9fa;
+    }
+    
+    .chat-messages {
+        height: 600px;
+        overflow-y: auto;
+        background-color: #ffffff;
+    }
+    
+    .message {
+        margin-bottom: 1rem;
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    .message.user {
+        text-align: right;
+    }
+    
+    .message.assistant {
+        text-align: left;
+    }
+    
+    .message-bubble {
+        display: inline-block;
+        max-width: 70%;
+        padding: 0.75rem 1rem;
+        border-radius: 1rem;
+        word-wrap: break-word;
+    }
+    
+    .message.user .message-bubble {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom-right-radius: 0.25rem;
+    }
+    
+    .message.assistant .message-bubble {
+        background-color: #e9ecef;
+        color: #333;
+        border-bottom-left-radius: 0.25rem;
+    }
+    
+    .message-time {
+        font-size: 0.75rem;
+        color: #6c757d;
+        margin-top: 0.25rem;
+    }
+    
+    .welcome-message {
+        color: #6c757d;
+    }
+    
+    .suggested-questions {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .typing-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .typing-indicator span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #6c757d;
+        animation: typing 1.4s infinite;
+    }
+    
+    .typing-indicator span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+    
+    .typing-indicator span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+    
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @@keyframes typing {
+        0%, 60%, 100% {
+            transform: translateY(0);
+        }
+        30% {
+            transform: translateY(-10px);
+        }
+    }
+    
+    /* Scrollbar personalizado */
+    .chat-messages::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .chat-messages::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+    
+    .chat-messages::-webkit-scrollbar-thumb {
+        background: #667eea;
+        border-radius: 4px;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        let conversationHistory = [];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const messageInput = document.getElementById('messageInput');
+            messageInput.focus();
+        });
+        
+        async function sendMessage(event) {
+            event.preventDefault();
+            
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message) return;
+            
+            // Limpiar mensaje de bienvenida si existe
+            const welcomeMsg = document.querySelector('.welcome-message');
+            if (welcomeMsg) {
+                welcomeMsg.remove();
+            }
+            
+            // Agregar mensaje del usuario
+            addMessage('user', message);
+            messageInput.value = '';
+            
+            // Mostrar indicador de escritura
+            const typingId = showTypingIndicator();
+            
+            try {
+                const params = new URLSearchParams();
+                @if (!string.IsNullOrEmpty(apiKey))
+                {
+                    <text>params.append('apiKey', '@apiKey');</text>
+                }
+                
+                const response = await fetch(`/chatbot/send-message?${params}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        conversationHistory: conversationHistory
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Remover indicador de escritura
+                removeTypingIndicator(typingId);
+                
+                if (data.success) {
+                    addMessage('assistant', data.response);
+                    
+                    // Actualizar historial
+                    conversationHistory.push({
+                        role: 'user',
+                        content: message,
+                        timestamp: new Date().toISOString()
+                    });
+                    conversationHistory.push({
+                        role: 'assistant',
+                        content: data.response,
+                        timestamp: data.timestamp || new Date().toISOString()
+                    });
+                } else {
+                    addMessage('assistant', `Error: ${data.error || 'No se pudo procesar el mensaje'}`);
+                }
+            } catch (error) {
+                removeTypingIndicator(typingId);
+                console.error('Error:', error);
+                addMessage('assistant', 'Error de conexión. Por favor, intenta nuevamente.');
+            }
+        }
+        
+        function addMessage(role, content) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = content;
+            
+            const time = document.createElement('div');
+            time.className = 'message-time';
+            time.textContent = new Date().toLocaleTimeString('es-ES', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            messageDiv.appendChild(bubble);
+            messageDiv.appendChild(time);
+            messagesContainer.appendChild(messageDiv);
+            
+            // Scroll al final
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message assistant';
+            typingDiv.id = 'typing-indicator';
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+            
+            typingDiv.appendChild(bubble);
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            return 'typing-indicator';
+        }
+        
+        function removeTypingIndicator(id) {
+            const indicator = document.getElementById(id);
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+        
+        function sendSuggestedQuestion(button) {
+            const question = button.textContent.trim();
+            document.getElementById('messageInput').value = question;
+            document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+        }
+        
+        function clearChat() {
+            if (!confirm('¿Estás seguro de que deseas limpiar el chat?')) {
+                return;
+            }
+            
+            conversationHistory = [];
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.innerHTML = `
+                <div class="welcome-message text-center py-5">
+                    <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                    <h5>¡Hola! 👋</h5>
+                    <p class="text-muted">Soy tu asistente de IA. ¿En qué puedo ayudarte hoy?</p>
+                    <div class="suggested-questions mt-4">
+                        <button class="btn btn-outline-primary btn-sm me-2 mb-2" onclick="sendSuggestedQuestion(this)">
+                            ¿Cómo puedo usar el asistente de correos?
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm me-2 mb-2" onclick="sendSuggestedQuestion(this)">
+                            ¿Qué funciones tiene esta aplicación?
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm me-2 mb-2" onclick="sendSuggestedQuestion(this)">
+                            ¿Cómo genero respuestas automáticas?
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+}

@@ -1,0 +1,158 @@
+@model EmailAIReplyAssistant.Models.Requests.LoginRequest
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+}
+
+<div class="min-h-screen bg-gradient-to-br from-primary-50 via-purple-50 to-primary-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Iniciar Sesión</h2>
+                <p class="mt-2 text-sm text-gray-600">Accede a tu cuenta de EmailAI Reply Assistant</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <div class="mb-4 bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                        <p class="text-red-700">@ViewBag.Error</p>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(ViewBag.Warning))
+            {
+                <div class="mb-4 bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-circle text-yellow-600 mr-3"></i>
+                        <div class="flex-1">
+                            <p class="text-yellow-700">@ViewBag.Warning</p>
+                            <button onclick="resendVerification('@ViewBag.Email')" 
+                                    class="mt-2 text-sm text-yellow-700 hover:text-yellow-900 underline">
+                                Reenviar email de verificación
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <form asp-action="Login" method="post" class="space-y-6">
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                
+                <div>
+                    <label asp-for="Email" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-envelope mr-1"></i>Email
+                    </label>
+                    <input asp-for="Email" type="email" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                           placeholder="tu@email.com" />
+                    <span asp-validation-for="Email" class="text-red-600 text-sm mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Password" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-lock mr-1"></i>Contraseña
+                    </label>
+                    <input asp-for="Password" type="password" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                           placeholder="Tu contraseña" />
+                    <span asp-validation-for="Password" class="text-red-600 text-sm mt-1"></span>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input asp-for="RememberMe" type="checkbox" 
+                               class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded" />
+                        <label asp-for="RememberMe" class="ml-2 block text-sm text-gray-700">
+                            Recordarme
+                        </label>
+                    </div>
+                    <div class="text-sm">
+                        <a asp-action="ForgotPassword" asp-controller="Auth" class="text-primary-600 hover:text-primary-700 font-medium">
+                            ¿Olvidaste tu contraseña?
+                        </a>
+                    </div>
+                </div>
+
+                <button type="submit" 
+                        class="w-full bg-gradient-to-r from-primary-600 to-primary-700 text-white py-3 px-4 rounded-lg font-semibold hover:shadow-lg transition-all duration-300 hover:scale-105">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="mt-6 space-y-4">
+                <!-- Separador -->
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-gray-500">O continúa con</span>
+                    </div>
+                </div>
+
+                <!-- Botones de login con proveedores -->
+                <div class="grid grid-cols-1 gap-3">
+                    <!-- Botón de login con Outlook 365 -->
+                    <button type="button" 
+                            onclick="window.location.href='@Url.Action("LoginWithOutlook365", "Auth")'"
+                            class="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-300 text-gray-700 py-3 px-4 rounded-lg font-semibold hover:bg-gray-50 hover:border-blue-500 transition-all duration-300">
+                        <i class="fab fa-microsoft text-blue-600 text-xl"></i>
+                        <span>Iniciar sesión con Outlook 365</span>
+                    </button>
+                    
+                    <!-- Botón de login con Gmail -->
+                    <button type="button" 
+                            onclick="window.location.href='@Url.Action("LoginWithGmail", "Auth")'"
+                            class="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-300 text-gray-700 py-3 px-4 rounded-lg font-semibold hover:bg-gray-50 hover:border-red-500 transition-all duration-300">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        <span>Iniciar sesión con Gmail</span>
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-sm text-gray-600">
+                        ¿No tienes una cuenta?
+                        <a asp-action="Register" class="text-primary-600 hover:text-primary-700 font-semibold">
+                            Regístrate aquí
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function resendVerification(email) {
+            fetch('/auth/resend-verification', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email: email })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Email de verificación reenviado. Por favor, revisa tu bandeja de entrada.');
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al reenviar el email de verificación');
+            });
+        }
+    </script>
+}
+

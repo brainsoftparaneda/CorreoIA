@@ -1,0 +1,5 @@
+[config]
+# Let Azure Pipelines publish the app; Kudu should not rebuild
+SCM_DO_BUILD_DURING_DEPLOYMENT=false
+# No build command required when deploying pre-published package
+PROJECT=EmailAIReplyAssistant.csproj

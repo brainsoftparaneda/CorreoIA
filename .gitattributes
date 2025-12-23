@@ -1,0 +1,33 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Shell scripts
+*.sh text eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Visual Studio files
+*.csproj text merge=union
+*.sln text merge=union eol=crlf
+*.cs text diff=csharp
+*.cshtml text
+*.json text
+*.xml text
+
+# Web files
+*.html text
+*.css text
+*.js text
+*.md text
+
+# Config files
+*.config text
+web.config text
+appsettings.json text
+appsettings.*.json text
+
+# Excluir proyecto API del tracking en master
+EmailAIReplyAssistant.Api/ -text

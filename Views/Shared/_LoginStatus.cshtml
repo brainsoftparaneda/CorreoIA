@@ -1,0 +1,92 @@
+@using EmailAIReplyAssistant.Core.Services
+@inject Outlook365AuthServiceWeb AuthService
+
+@{
+    var isAuthenticated = AuthService.IsUserAuthenticated();
+    var userEmail = Context.Session.GetString("UserEmail");
+    var apiKey = Context.Request.Query["apiKey"].ToString();
+    var isDemoMode = !string.IsNullOrEmpty(apiKey);
+}
+
+<div class="auth-status-container">
+    @if (isAuthenticated)
+    {
+        <div class="dropdown">
+            <button class="btn btn-outline-success dropdown-toggle" type="button" 
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-user-check me-2"></i>
+                @userEmail
+            </button>
+            <ul class="dropdown-menu">
+                <li>
+                    <a class="dropdown-item" href="/email/inbox">
+                        <i class="fas fa-inbox me-2"></i>Bandeja
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="/email/auth/status" id="testConnection">
+                        <i class="fas fa-wifi me-2"></i>Probar Conexión
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item text-danger" href="/auth/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                    </a>
+                </li>
+            </ul>
+        </div>
+    }
+    else if (isDemoMode)
+    {
+        <div class="demo-mode-indicator">
+            <div class="alert alert-warning py-1 mb-0" role="alert">
+                <i class="fas fa-vial me-2"></i>
+                <strong>Modo Demo</strong>
+                <span class="ms-2">API Key: @apiKey.Substring(0, Math.Min(10, apiKey.Length))...</span>
+                <a href="/auth/login" class="btn btn-sm btn-outline-primary ms-2">
+                    <i class="fas fa-sign-in-alt me-1"></i>Usar Cuenta Real
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="auth-required">
+            <div class="alert alert-info py-2 mb-0">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Autenticación Requerida</strong>
+                <div class="mt-1">
+                    <a href="@AuthService.GetLoginUrl(Url.Action("Callback", "Auth", null, Context.Request.Scheme))" class="btn btn-sm btn-primary me-2">
+                        <i class="fas fa-sign-in-alt me-1"></i>Iniciar Sesión
+                    </a>
+                    <a href="/?apiKey=DEMO-12345-67890" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-vial me-1"></i>Probar Demo
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Probar conexión cuando se hace clic
+        document.getElementById('testConnection')?.addEventListener('click', async function(e) {
+            e.preventDefault();
+            
+            try {
+                const response = await fetch('/email/auth/status');
+                const data = await response.json();
+                
+                if (data.status === 'authenticated') {
+                    alert(`✅ Conexión exitosa\n\nUsuario: ${data.userEmail}\nEmails disponibles: ${data.emailCount}`);
+                } else {
+                    alert('❌ No se pudo conectar. Por favor, verifica tu sesión.');
+                }
+            } catch (error) {
+                alert('Error probando conexión: ' + error.message);
+            }
+        });
+    });
+</script>

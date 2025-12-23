@@ -1,0 +1,994 @@
+@model EmailMessage
+@using System.Linq
+@{
+    ViewData["Title"] = "Ver Correo - Asistente de Email IA";
+    
+    // Valores por defecto si ViewBag es null
+    var mode = ViewBag.Mode as string ?? "demo";
+    var apiKey = ViewBag.ApiKey as string ?? "";
+    var userEmail = ViewBag.UserEmail as string ?? "";
+    var isAuthenticated = ViewBag.IsAuthenticated as bool? ?? false;
+    
+    // Asegurar que Model no sea null
+    var email = Model ?? new EmailMessage
+    {
+        Id = "demo-id",
+        Subject = "Email de Demostración",
+        From = "demo@ejemplo.com",
+        To = "usuario@ejemplo.com",
+        Body = "Este es un email de demostración mientras se configura la autenticación.",
+        ReceivedDateTime = DateTime.Now,
+        HasAttachments = false,
+        Importance = "Normal"
+    };
+    
+    // Construir URL base para acciones
+    var baseUrl = mode == "demo" ? $"?apiKey={apiKey}" : "";
+}
+
+<style>
+    /* Estilos mejorados para sugerencias */
+    .suggestion-card {
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    }
+    
+    .suggestion-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        border-color: #3b82f6;
+    }
+    
+    .suggestion-card.selected {
+        border-color: #10b981;
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    }
+    
+    .suggestion-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #3b82f6, #10b981);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .suggestion-card:hover::before {
+        opacity: 1;
+    }
+    
+    .suggestion-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 12px;
+    }
+    
+    .icon-professional {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+    }
+    
+    .icon-friendly {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+    }
+    
+    .icon-concise {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+    }
+    
+    .suggestion-preview {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 12px;
+        margin-top: 12px;
+        max-height: 150px;
+        overflow-y: auto;
+        border: 1px solid #e9ecef;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #4b5563;
+    }
+    
+    .suggestion-preview::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .suggestion-preview::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+    
+    .suggestion-preview::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+    }
+    
+    .suggestion-preview::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.3s ease;
+    }
+    
+    .suggestion-card:hover .action-buttons,
+    .suggestion-card.selected .action-buttons {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    .badge-tone {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    
+    /* Modal mejorado */
+    .suggestion-modal-content {
+        background: white;
+        border-radius: 16px;
+        padding: 0;
+        border: none;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    }
+    
+    .modal-suggestion-body {
+        max-height: 70vh;
+        overflow-y: auto;
+        padding: 24px;
+    }
+    
+    .suggestion-textarea {
+        width: 100%;
+        min-height: 200px;
+        padding: 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 15px;
+        line-height: 1.6;
+        transition: all 0.3s ease;
+        resize: vertical;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    .suggestion-textarea:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .modal-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        padding: 20px 24px;
+        background: #f9fafb;
+        border-radius: 0 0 16px 16px;
+        border-top: 1px solid #e5e7eb;
+    }
+    
+    /* Indicador de selección */
+    .selected-indicator {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #10b981;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        opacity: 0;
+        transform: scale(0);
+        transition: all 0.3s ease;
+    }
+    
+    .suggestion-card.selected .selected-indicator {
+        opacity: 1;
+        transform: scale(1);
+    }
+    
+    /* Empty state para sugerencias */
+    .empty-suggestions {
+        text-align: center;
+        padding: 48px 24px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-radius: 12px;
+        border: 2px dashed #cbd5e1;
+    }
+    
+    .empty-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        color: white;
+        font-size: 32px;
+    }
+    
+    /* Tooltip para botones */
+    .btn-tooltip {
+        position: relative;
+    }
+    
+    .btn-tooltip::after {
+        content: attr(title);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 6px 12px;
+        background: #1f2937;
+        color: white;
+        border-radius: 6px;
+        font-size: 12px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        z-index: 1000;
+        margin-bottom: 8px;
+    }
+    
+    .btn-tooltip:hover::after {
+        opacity: 1;
+    }
+    
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .suggestion-card {
+            margin-bottom: 16px;
+        }
+        
+        .modal-suggestion-body {
+            max-height: 60vh;
+            padding: 16px;
+        }
+        
+        .modal-actions {
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .modal-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<!-- Scripts mejorados para sugerencias -->
+<script>
+    // Variables globales para manejar sugerencias
+    window.currentSuggestions = [];
+    window.selectedSuggestionIndex = -1;
+    
+    // Función para generar sugerencias reales de respuesta
+    window.generateRealSuggestions = async function() {
+        const container = document.getElementById('suggestionsContainer');
+        const apiKey = '@apiKey';
+        const apiKeyParam = apiKey ? `?apiKey=${encodeURIComponent(apiKey)}` : '';
+        
+        // Mostrar loading state
+        container.innerHTML = `
+            <div class="empty-suggestions">
+                <div class="empty-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h4 class="text-xl font-semibold text-gray-800 mb-2">Generando sugerencias</h4>
+                <p class="text-gray-600 mb-4">Nuestra IA está analizando el correo y creando respuestas personalizadas...</p>
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+            </div>
+        `;
+        
+        try {
+            const response = await fetch(`/email/api/suggestions${apiKeyParam}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    emailId: '@email.Id',
+                    emailContent: '@Html.Raw(email.Body?.Replace("'", "\\'") ?? "")',
+                    from: '@email.From',
+                    subject: '@email.Subject',
+                    to: '@email.To'
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data.success && data.suggestions && data.suggestions.length > 0) {
+                // Guardar sugerencias globalmente
+                window.currentSuggestions = data.suggestions;
+                
+                // Renderizar sugerencias
+                renderSuggestions(data.suggestions);
+                
+                // Mostrar notificación de éxito
+                showToast('✅ Sugerencias generadas exitosamente', 'success');
+            } else {
+                // Mostrar estado vacío
+                container.innerHTML = `
+                    <div class="empty-suggestions">
+                        <div class="empty-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h4 class="text-xl font-semibold text-gray-800 mb-2">No se pudieron generar sugerencias</h4>
+                        <p class="text-gray-600 mb-4">${data.error || 'Intenta nuevamente o edita manualmente la respuesta'}</p>
+                        <button onclick="openManualEditor()" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                            <i class="fas fa-edit mr-2"></i>Crear respuesta manualmente
+                        </button>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            console.error('Error generando sugerencias:', error);
+            
+            container.innerHTML = `
+                <div class="empty-suggestions">
+                    <div class="empty-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-800 mb-2">Error de conexión</h4>
+                    <p class="text-gray-600 mb-4">No se pudo conectar con el servidor. Verifica tu conexión a internet.</p>
+                    <button onclick="generateRealSuggestions()" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                        <i class="fas fa-redo mr-2"></i>Reintentar
+                    </button>
+                </div>
+            `;
+        }
+    };
+    
+    // Función para renderizar sugerencias
+    function renderSuggestions(suggestions) {
+        const container = document.getElementById('suggestionsContainer');
+        
+        if (!suggestions || suggestions.length === 0) {
+            container.innerHTML = `
+                <div class="empty-suggestions">
+                    <div class="empty-icon" style="background: linear-gradient(135deg, #9ca3af, #6b7280);">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-800 mb-2">No hay sugerencias disponibles</h4>
+                    <p class="text-gray-600">Intenta generar nuevas sugerencias o crear una respuesta manualmente.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // Mapeo de tonos a iconos y colores
+        const toneConfig = {
+            'profesional': { icon: 'fas fa-briefcase', color: '#3b82f6', label: 'Profesional' },
+            'amigable': { icon: 'fas fa-handshake', color: '#10b981', label: 'Amigable' },
+            'concisa': { icon: 'fas fa-bolt', color: '#f59e0b', label: 'Conciso' },
+            'formal': { icon: 'fas fa-landmark', color: '#8b5cf6', label: 'Formal' },
+            'casual': { icon: 'fas fa-coffee', color: '#f97316', label: 'Casual' }
+        };
+        
+        container.innerHTML = `
+            <div class="mb-6">
+                <h4 class="text-lg font-semibold text-gray-800 mb-4">
+                    <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                    Elige una sugerencia para continuar:
+                </h4>
+                <p class="text-gray-600 mb-6">Haz clic en una sugerencia para previsualizarla o seleccionarla</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${suggestions.map((suggestion, index) => {
+                    const tone = suggestion.tone?.toLowerCase() || 'profesional';
+                    const config = toneConfig[tone] || toneConfig['profesional'];
+                    const previewText = suggestion.text?.substring(0, 120) || 'Sin contenido';
+                    const toneLabel = suggestion.toneLabel || config.label;
+                    
+                    return `
+                        <div class="suggestion-card rounded-xl p-4 ${selectedSuggestionIndex === index ? 'selected' : ''}" 
+                             onclick="selectSuggestion(${index})">
+                            
+                            <div class="selected-indicator">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            
+                            <div class="suggestion-icon icon-${tone}">
+                                <i class="${config.icon}"></i>
+                            </div>
+                            
+                            <h5 class="font-semibold text-gray-800 mb-2">${toneLabel}</h5>
+                            
+                            <span class="badge-tone inline-block mb-3">
+                                ${toneLabel.toUpperCase()}
+                            </span>
+                            
+                            <div class="suggestion-preview">
+                                ${escapeHtml(previewText)}${suggestion.text?.length > 120 ? '...' : ''}
+                            </div>
+                            
+                            <div class="action-buttons">
+                                <button class="flex-1 px-3 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors text-sm font-medium flex items-center justify-center btn-tooltip" 
+                                        title="Editar esta sugerencia"
+                                        onclick="editSuggestion(${index}, event)">
+                                    <i class="fas fa-edit mr-2"></i>Editar
+                                </button>
+                                <button class="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium flex items-center justify-center btn-tooltip" 
+                                        title="Usar esta sugerencia"
+                                        onclick="useSuggestion(${index}, event)">
+                                    <i class="fas fa-check mr-2"></i>Usar
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+            
+            <div class="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div class="flex items-start">
+                    <i class="fas fa-info-circle text-blue-600 text-xl mr-3 mt-1"></i>
+                    <div>
+                        <h5 class="font-semibold text-blue-800 mb-1">¿Cómo usar las sugerencias?</h5>
+                        <ul class="text-blue-700 text-sm space-y-1">
+                            <li><i class="fas fa-mouse-pointer mr-1"></i> <strong>Haz clic</strong> en una tarjeta para seleccionarla</li>
+                            <li><i class="fas fa-edit mr-1"></i> <strong>Edita</strong> la sugerencia para personalizarla</li>
+                            <li><i class="fas fa-paper-plane mr-1"></i> <strong>Usa</strong> la sugerencia para responder directamente</li>
+                            <li><i class="fas fa-robot mr-1"></i> Las sugerencias son generadas por IA basadas en el contexto del correo</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // Función para seleccionar una sugerencia
+    window.selectSuggestion = function(index) {
+        // Actualizar índice seleccionado
+        window.selectedSuggestionIndex = index;
+        
+        // Actualizar UI
+        document.querySelectorAll('.suggestion-card').forEach((card, i) => {
+            if (i === index) {
+                card.classList.add('selected');
+            } else {
+                card.classList.remove('selected');
+            }
+        });
+        
+        // Mostrar vista previa completa en un modal
+        showSuggestionPreview(index);
+    };
+    
+    // Función para mostrar vista previa completa
+    function showSuggestionPreview(index) {
+        const suggestion = window.currentSuggestions[index];
+        if (!suggestion) return;
+        
+        const modal = new bootstrap.Modal(document.getElementById('suggestionPreviewModal'));
+        const modalBody = document.getElementById('suggestionPreviewContent');
+        
+        modalBody.innerHTML = `
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-xl font-semibold text-gray-800">
+                        Vista previa: ${suggestion.toneLabel || 'Sugerencia'}
+                    </h4>
+                    <span class="badge-tone">${suggestion.tone?.toUpperCase() || 'PROFESIONAL'}</span>
+                </div>
+                
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <div class="text-gray-700 whitespace-pre-wrap leading-relaxed">
+                        ${escapeHtml(suggestion.text || 'No hay contenido disponible')}
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-sm text-gray-600">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Esta sugerencia fue generada por IA basada en el correo original.
+                </div>
+            </div>
+        `;
+        
+        modal.show();
+    }
+    
+    // Función para editar una sugerencia
+    window.editSuggestion = function(index, event) {
+        if (event) event.stopPropagation();
+        
+        const suggestion = window.currentSuggestions[index];
+        if (!suggestion) return;
+        
+        const modal = new bootstrap.Modal(document.getElementById('editSuggestionModal'));
+        const textarea = document.getElementById('editSuggestionText');
+        const toneSelect = document.getElementById('editSuggestionTone');
+        
+        // Establecer valores
+        textarea.value = suggestion.text || '';
+        toneSelect.value = suggestion.tone || 'professional';
+        
+        // Guardar índice para actualizar después
+        window.editingSuggestionIndex = index;
+        
+        modal.show();
+    };
+    
+    // Función para guardar edición
+    window.saveEditedSuggestion = function() {
+        const textarea = document.getElementById('editSuggestionText');
+        const toneSelect = document.getElementById('editSuggestionTone');
+        
+        if (!textarea.value.trim()) {
+            showToast('❌ La sugerencia no puede estar vacía', 'warning');
+            return;
+        }
+        
+        if (window.editingSuggestionIndex !== undefined && window.currentSuggestions[window.editingSuggestionIndex]) {
+            // Actualizar sugerencia
+            window.currentSuggestions[window.editingSuggestionIndex] = {
+                ...window.currentSuggestions[window.editingSuggestionIndex],
+                text: textarea.value,
+                tone: toneSelect.value,
+                toneLabel: toneSelect.options[toneSelect.selectedIndex].text
+            };
+            
+            // Actualizar UI
+            renderSuggestions(window.currentSuggestions);
+            
+            // Cerrar modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editSuggestionModal'));
+            modal.hide();
+            
+            showToast('✅ Sugerencia editada exitosamente', 'success');
+        }
+    };
+    
+    // Función para usar una sugerencia (cargar en editor de respuesta)
+    window.useSuggestion = function(index, event) {
+        if (event) event.stopPropagation();
+        
+        const suggestion = window.currentSuggestions[index];
+        if (!suggestion || !suggestion.text) return;
+        
+        // Cargar en el editor de respuesta principal
+        const replyTextarea = document.getElementById('aiReplyText');
+        const toneSelect = document.getElementById('toneSelect');
+        
+        if (replyTextarea) {
+            replyTextarea.value = suggestion.text;
+        }
+        
+        if (toneSelect) {
+            toneSelect.value = suggestion.tone || 'professional';
+        }
+        
+        // Mostrar panel de respuesta IA
+        const aiReplyPanel = document.getElementById('aiReplyPanel');
+        if (aiReplyPanel) {
+            aiReplyPanel.style.display = 'block';
+            aiReplyPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        // Cerrar modal de sugerencias si está abierto
+        const suggestionsModal = bootstrap.Modal.getInstance(document.getElementById('suggestionsModal'));
+        if (suggestionsModal) {
+            suggestionsModal.hide();
+        }
+        
+        showToast('✅ Sugerencia cargada en el editor. Puedes editarla antes de enviar.', 'success');
+    };
+    
+    // Función para abrir editor manual
+    window.openManualEditor = function() {
+        const aiReplyPanel = document.getElementById('aiReplyPanel');
+        if (aiReplyPanel) {
+            aiReplyPanel.style.display = 'block';
+            aiReplyPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            // Limpiar editor
+            const replyTextarea = document.getElementById('aiReplyText');
+            if (replyTextarea) {
+                replyTextarea.value = '';
+                replyTextarea.focus();
+            }
+        }
+        
+        showToast('✏️ Editor manual abierto. Escribe tu respuesta personalizada.', 'info');
+    };
+    
+    // Función para escapar HTML
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // Función para mostrar notificaciones
+    function showToast(message, type = 'info') {
+        const toastId = 'toast-' + Date.now();
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center text-bg-${type} border-0" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        `;
+        
+        let toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toastContainer';
+            toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            document.body.appendChild(toastContainer);
+        }
+        
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        
+        const toastElement = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
+        toast.show();
+        
+        toastElement.addEventListener('hidden.bs.toast', function () {
+            toastElement.remove();
+        });
+    }
+</script>
+
+<!-- Contenido principal del correo (sin cambios en la parte superior) -->
+<!-- ... mantener todo el contenido anterior del correo hasta la sección de sugerencias ... -->
+
+<!-- Sección de Acciones de IA - MODIFICADA -->
+<div class="card border-primary mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+            <i class="fas fa-robot me-2"></i>Asistente de Inteligencia Artificial
+        </h5>
+    </div>
+    <div class="card-body">
+        <p class="card-text mb-4">
+            Usa IA para generar respuestas inteligentes basadas en el contenido de este correo. 
+            <span class="text-primary-600 font-medium">Nuevo:</span> Sugerencias mejoradas con vista previa y edición.
+        </p>
+        
+        <div class="row">
+            <!-- Respuesta Rápida -->
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-0 shadow-sm card-hover">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                                <i class="fas fa-reply fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h6 class="font-semibold text-gray-800 mb-2">Respuesta Rápida</h6>
+                        <p class="small text-gray-600 mb-3">Genera una respuesta profesional en segundos</p>
+                        <button class="btn btn-success w-100" onclick="generateAIResponse()">
+                            <i class="fas fa-bolt me-2"></i> Generar Ahora
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sugerencias Mejoradas -->
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-0 shadow-sm card-hover">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <div class="w-16 h-16 bg-gradient-to-br from-yellow-500 to-amber-600 rounded-full flex items-center justify-center mx-auto">
+                                <i class="fas fa-lightbulb fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h6 class="font-semibold text-gray-800 mb-2">Sugerencias Inteligentes</h6>
+                        <p class="small text-gray-600 mb-3">Múltiples opciones con diferentes estilos</p>
+                        <button class="btn btn-warning w-100" data-bs-toggle="modal" data-bs-target="#suggestionsModal" onclick="generateRealSuggestions()">
+                            <i class="fas fa-magic me-2"></i> Ver Sugerencias
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Análisis -->
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-0 shadow-sm card-hover">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-full flex items-center justify-center mx-auto">
+                                <i class="fas fa-chart-bar fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h6 class="font-semibold text-gray-800 mb-2">Análisis Detallado</h6>
+                        <p class="small text-gray-600 mb-3">Analiza el contenido y detecta puntos clave</p>
+                        <button class="btn btn-info w-100" onclick="analyzeEmail()">
+                            <i class="fas fa-search me-2"></i> Analizar Correo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Panel de Respuesta IA (oculto inicialmente) -->
+        <div class="card border-success mt-4" id="aiReplyPanel" style="display: none;">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-robot me-2"></i>Respuesta Generada por IA
+                </h5>
+                <button class="btn btn-sm btn-outline-light" onclick="hideAIReplyPanel()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Tono de respuesta:</label>
+                    <select class="form-select" id="toneSelect">
+                        <option value="professional">Profesional</option>
+                        <option value="friendly">Amigable</option>
+                        <option value="formal">Formal</option>
+                        <option value="casual">Casual</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Respuesta:</label>
+                    <textarea class="form-control" id="aiReplyText" rows="8" 
+                              placeholder="Escribe o pega tu respuesta aquí..."></textarea>
+                </div>
+                
+                <div class="d-flex justify-content-between">
+                    <button class="btn btn-outline-secondary" onclick="regenerateReply()">
+                        <i class="fas fa-redo me-2"></i> Regenerar
+                    </button>
+                    <div>
+                        <button class="btn btn-outline-primary me-2" onclick="openManualEditor()">
+                            <i class="fas fa-edit me-2"></i> Editar Manualmente
+                        </button>
+                        <button class="btn btn-success" onclick="sendReply()">
+                            <i class="fas fa-paper-plane me-2"></i> Enviar Respuesta
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Sugerencias Mejorado -->
+<div class="modal fade" id="suggestionsModal" tabindex="-1" aria-labelledby="suggestionsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content suggestion-modal-content">
+            <div class="modal-header bg-gradient-to-r from-yellow-500 to-amber-600 text-white">
+                <h5 class="modal-title" id="suggestionsModalLabel">
+                    <i class="fas fa-lightbulb me-2"></i>Sugerencias de Respuesta IA
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body modal-suggestion-body">
+                <div id="suggestionsContainer">
+                    <!-- Las sugerencias se cargarán aquí dinámicamente -->
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <small class="text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Selecciona una sugerencia para previsualizarla o editarla antes de usar.
+                </small>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para vista previa de sugerencia -->
+<div class="modal fade" id="suggestionPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-eye me-2"></i>Vista Previa de Sugerencia
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="suggestionPreviewContent">
+                <!-- Contenido dinámico -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" onclick="useSuggestion(selectedSuggestionIndex)">
+                    <i class="fas fa-check me-2"></i>Usar Esta Sugerencia
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para editar sugerencia -->
+<div class="modal fade" id="editSuggestionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">
+                    <i class="fas fa-edit me-2"></i>Editar Sugerencia
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Tono:</label>
+                    <select class="form-select" id="editSuggestionTone">
+                        <option value="professional">Profesional</option>
+                        <option value="friendly">Amigable</option>
+                        <option value="formal">Formal</option>
+                        <option value="casual">Casual</option>
+                        <option value="concise">Conciso</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Texto de la sugerencia:</label>
+                    <textarea class="suggestion-textarea" id="editSuggestionText" rows="10"></textarea>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-warning" onclick="saveEditedSuggestion()">
+                    <i class="fas fa-save me-2"></i>Guardar Cambios
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts adicionales para funcionalidad -->
+@section Scripts {
+    <script>
+        // Función para generar respuesta rápida
+        function generateAIResponse() {
+            const replyText = document.getElementById('aiReplyText');
+            const tone = document.getElementById('toneSelect').value;
+            const apiKey = '@apiKey';
+            const apiKeyParam = apiKey ? `?apiKey=${apiKey}` : '';
+            
+            replyText.value = '🤖 Generando respuesta con IA...';
+            
+            fetch(`/email/generate-reply${apiKeyParam}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    emailContent: '@Html.Raw(email.Body?.Replace("'", "\\'") ?? "")',
+                    tone: tone,
+                    from: '@email.From',
+                    subject: '@email.Subject'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    replyText.value = data.reply;
+                    showToast('✅ Respuesta generada exitosamente', 'success');
+                } else {
+                    replyText.value = '❌ Error: ' + (data.error || 'Error desconocido');
+                    showToast('❌ Error generando respuesta', 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                replyText.value = '❌ Error de conexión';
+                showToast('❌ Error de conexión', 'danger');
+            });
+        }
+        
+        // Función para regenerar respuesta
+        function regenerateReply() {
+            generateAIResponse();
+        }
+        
+        // Función para ocultar panel de respuesta
+        function hideAIReplyPanel() {
+            document.getElementById('aiReplyPanel').style.display = 'none';
+            showToast('Panel de respuesta cerrado', 'info');
+        }
+        
+        // Función para enviar respuesta
+        function sendReply() {
+            const replyText = document.getElementById('aiReplyText').value;
+            
+            if (!replyText.trim()) {
+                showToast('❌ Primero genera una respuesta', 'warning');
+                return;
+            }
+            
+            if (confirm('¿Estás seguro de enviar esta respuesta al destinatario?')) {
+                const apiKey = '@apiKey';
+                const apiKeyParam = apiKey ? `?apiKey=${apiKey}` : '';
+                
+                fetch(`/email/send-reply${apiKeyParam}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        EmailId: '@email.Id',
+                        ReplyContent: replyText,
+                        CcRecipients: [],
+                        BccRecipients: []
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('✅ Respuesta enviada exitosamente', 'success');
+                        hideAIReplyPanel();
+                    } else {
+                        showToast('❌ Error al enviar: ' + (data.error || 'Error desconocido'), 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showToast('❌ Error de conexión al enviar respuesta', 'danger');
+                });
+            }
+        }
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Vista de correo cargada:', '@email.Id');
+            
+            // Configurar atajos de teclado
+            document.addEventListener('keydown', function(e) {
+                // Alt + S - Sugerencias
+                if (e.altKey && e.key === 's') {
+                    e.preventDefault();
+                    generateRealSuggestions();
+                    const modal = new bootstrap.Modal(document.getElementById('suggestionsModal'));
+                    modal.show();
+                }
+                // Alt + R - Respuesta rápida
+                if (e.altKey && e.key === 'r') {
+                    e.preventDefault();
+                    generateAIResponse();
+                }
+            });
+            
+            // Mostrar información de atajos
+            setTimeout(() => {
+                if (!localStorage.getItem('shortcutsShown')) {
+                    showToast('💡 Atajos de teclado disponibles: Alt+S (Sugerencias), Alt+R (Respuesta rápida)', 'info', 5000);
+                    localStorage.setItem('shortcutsShown', 'true');
+                }
+            }, 2000);
+        });
+    </script>
+}

@@ -1,0 +1,491 @@
+@{
+    ViewData["Title"] = "Entrenar IA - Configuración";
+    var hasUrlParams = ViewBag.HasUrlParams as bool? ?? false;
+    var code = ViewBag.Code as string;
+    var state = ViewBag.State as string;
+    var error = ViewBag.Error as string;
+    var provider = ViewBag.Provider as string;
+}
+
+@if (hasUrlParams)
+{
+    <!-- Formulario oculto para enviar parámetros por POST -->
+    <form id="urlParamsForm" method="post" action="/onboarding/step3" style="display: none;">
+        @Html.AntiForgeryToken()
+        @if (!string.IsNullOrEmpty(code))
+        {
+            <input type="hidden" name="code" value="@code" />
+        }
+        @if (!string.IsNullOrEmpty(state))
+        {
+            <input type="hidden" name="state" value="@state" />
+        }
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <input type="hidden" name="error" value="@error" />
+        }
+        @if (!string.IsNullOrEmpty(provider))
+        {
+            <input type="hidden" name="provider" value="@provider" />
+        }
+    </form>
+    <script>
+        // Enviar el formulario automáticamente al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            // Esperar un momento antes de enviar para asegurar que la página esté completamente cargada
+            setTimeout(function() {
+                document.getElementById('urlParamsForm').submit();
+            }, 100);
+        });
+    </script>
+}
+
+<div class="min-h-screen bg-gradient-to-br from-primary-50 via-purple-50 to-primary-100">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Progress Indicator -->
+        <div class="mb-8">
+            <div class="flex items-center justify-center">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <span class="ml-2 text-sm font-medium text-gray-500">Bienvenida</span>
+                    </div>
+                    <div class="w-16 h-1 bg-green-500"></div>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <span class="ml-2 text-sm font-medium text-gray-500">Conectar Email</span>
+                    </div>
+                    <div class="w-16 h-1 bg-primary-600"></div>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-primary-600 text-white rounded-full flex items-center justify-center font-bold">3</div>
+                        <span class="ml-2 text-sm font-medium text-primary-600">Entrenar IA</span>
+                    </div>
+                    <div class="w-16 h-1 bg-gray-300"></div>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center font-bold">4</div>
+                        <span class="ml-2 text-sm font-medium text-gray-500">Reglas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            <!-- Main Content -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 md:p-12">
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-circle text-red-500 mr-2"></i>
+                            <span class="text-red-700">Error: @error</span>
+                        </div>
+                    </div>
+                }
+                <div class="text-center mb-8">
+                <div class="mx-auto w-24 h-24 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center mb-6">
+                    <i class="fas fa-brain text-white text-4xl"></i>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Entrenar la Inteligencia Artificial
+                </h1>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Para darte las mejores sugerencias, nuestra IA puede aprender de tus emails históricos
+                </p>
+            </div>
+
+            <!-- Options -->
+            <div class="space-y-4 mb-8">
+                <!-- Automatic Option -->
+                <div class="border-2 border-primary-500 rounded-xl p-6 cursor-pointer hover:shadow-lg transition-all bg-primary-50"
+                     onclick="selectTrainingMode('automatic')"
+                     id="automatic-option">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <div class="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center">
+                                <i class="fas fa-magic text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4 flex-1">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-xl font-bold text-gray-900">Automático (Recomendado)</h3>
+                                <span class="px-3 py-1 bg-green-500 text-white rounded-full text-xs font-medium">
+                                    Recomendado
+                                </span>
+                            </div>
+                            <p class="text-gray-600 mb-3">
+                                Analiza automáticamente tus emails históricos para aprender tus patrones de comunicación, tono y estilo.
+                            </p>
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex items-center">
+                                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                    <span>Análisis en segundo plano</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                    <span>No interrumpe tu trabajo</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                    <span>Sugerencias mejoradas desde el inicio</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="ml-4">
+                            <div class="w-6 h-6 border-2 border-primary-600 rounded-full flex items-center justify-center" id="automatic-radio">
+                                <div class="w-3 h-3 bg-primary-600 rounded-full hidden" id="automatic-radio-inner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manual Option -->
+                <div class="border-2 border-gray-200 rounded-xl p-6 cursor-pointer hover:border-gray-300 hover:shadow-lg transition-all"
+                     onclick="selectTrainingMode('manual')"
+                     id="manual-option">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <div class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user-cog text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4 flex-1">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2">Manual</h3>
+                            <p class="text-gray-600 mb-3">
+                                Entrenarás la IA manualmente más adelante desde el panel de configuración.
+                            </p>
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                                    <span>Puedes configurarlo después</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                                    <span>Control total sobre el entrenamiento</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="ml-4">
+                            <div class="w-6 h-6 border-2 border-gray-400 rounded-full flex items-center justify-center" id="manual-radio">
+                                <div class="w-3 h-3 bg-primary-600 rounded-full hidden" id="manual-radio-inner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Continue Button -->
+            <div class="text-center">
+                <button onclick="startTraining()" 
+                        id="continue-btn"
+                        disabled
+                        class="inline-flex items-center px-8 py-4 bg-gray-400 text-white rounded-lg font-semibold text-lg shadow-lg transition-all duration-300 cursor-not-allowed">
+                    <span>Continuar</span>
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script>
+        let selectedMode = null;
+
+        function selectTrainingMode(mode) {
+            selectedMode = mode;
+
+            // Update UI
+            const automaticOption = document.getElementById('automatic-option');
+            const manualOption = document.getElementById('manual-option');
+            const continueBtn = document.getElementById('continue-btn');
+
+            if (mode === 'automatic') {
+                automaticOption.classList.remove('border-gray-200', 'bg-white');
+                automaticOption.classList.add('border-primary-500', 'bg-primary-50');
+                manualOption.classList.remove('border-primary-500', 'bg-primary-50');
+                manualOption.classList.add('border-gray-200', 'bg-white');
+                document.getElementById('automatic-radio').classList.add('border-primary-600');
+                document.getElementById('automatic-radio-inner').classList.remove('hidden');
+                document.getElementById('manual-radio').classList.remove('border-primary-600');
+                document.getElementById('manual-radio-inner').classList.add('hidden');
+            } else {
+                manualOption.classList.remove('border-gray-200', 'bg-white');
+                manualOption.classList.add('border-primary-500', 'bg-primary-50');
+                automaticOption.classList.remove('border-primary-500', 'bg-primary-50');
+                automaticOption.classList.add('border-gray-200', 'bg-white');
+                document.getElementById('manual-radio').classList.add('border-primary-600');
+                document.getElementById('manual-radio-inner').classList.remove('hidden');
+                document.getElementById('automatic-radio').classList.remove('border-primary-600');
+                document.getElementById('automatic-radio-inner').classList.add('hidden');
+            }
+
+            // Enable continue button
+            continueBtn.disabled = false;
+            continueBtn.classList.remove('bg-gray-400', 'cursor-not-allowed');
+            continueBtn.classList.add('bg-gradient-to-r', 'from-primary-600', 'to-primary-700', 'hover:from-primary-700', 'hover:to-primary-800', 'hover:scale-105', 'cursor-pointer');
+        }
+
+        async function startTraining() {
+            if (!selectedMode) {
+                alert('Por favor, selecciona una opción');
+                return;
+            }
+
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                const response = await fetch('/onboarding/step3/train', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify({ mode: selectedMode })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.showApiKeyModal) {
+                        // Mostrar modal de API Key
+                        showApiKeyModal();
+                    } else if (data.nextStep) {
+                        window.location.href = data.nextStep;
+                    }
+                } else {
+                    alert('Error: ' + (data.error || 'Error desconocido'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al iniciar entrenamiento. Por favor, intenta nuevamente.');
+            }
+        }
+
+        function showApiKeyModal() {
+            document.getElementById('apiKeyModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideApiKeyModal() {
+            document.getElementById('apiKeyModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        async function selectApiKeyOption(option) {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+            let endpoint = '';
+            
+            switch(option) {
+                case 'demo':
+                    endpoint = '/onboarding/step3/generate-demo-key';
+                    break;
+                case 'pro':
+                    endpoint = '/onboarding/step3/activate-pro';
+                    break;
+                case 'enterprise':
+                    endpoint = '/onboarding/step3/contact-enterprise';
+                    break;
+            }
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: option === 'enterprise' ? JSON.stringify({}) : '{}'
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.redirect) {
+                        // Si hay redirect, redirigir inmediatamente
+                        window.location.href = data.redirect;
+                    } else if (data.apiKey) {
+                        // Si hay apiKey pero no redirect, mostrar modal y luego redirigir
+                        const demoKeyModal = document.getElementById('demoKeyModal');
+                        const apiKeyModal = document.getElementById('apiKeyModal');
+                        if (demoKeyModal && apiKeyModal) {
+                            document.getElementById('generatedDemoApiKey').textContent = data.apiKey;
+                            demoKeyModal.classList.remove('hidden');
+                            apiKeyModal.classList.add('hidden');
+                            // Redirigir después de 3 segundos
+                            setTimeout(() => {
+                                window.location.href = '/home/dashboard';
+                            }, 3000);
+                        } else {
+                            // Si no existe el modal, redirigir directamente
+                            window.location.href = '/home/dashboard';
+                        }
+                    } else if (data.message) {
+                        alert(data.message);
+                        if (data.redirect) {
+                            setTimeout(() => {
+                                window.location.href = data.redirect;
+                            }, 2000);
+                        }
+                    }
+                } else {
+                    alert('Error: ' + (data.error || 'Error desconocido'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error procesando solicitud. Por favor, intenta nuevamente.');
+            }
+        }
+
+        function copyDemoKey() {
+            const apiKey = document.getElementById('demoKeyDisplay').textContent;
+            navigator.clipboard.writeText(apiKey).then(() => {
+                const copyBtn = document.getElementById('copyDemoKeyBtn');
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '¡Copiado!';
+                copyBtn.classList.add('bg-green-500');
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.classList.remove('bg-green-500');
+                }, 2000);
+            });
+        }
+
+        function continueToDashboard() {
+            window.location.href = '/home/dashboard';
+        }
+    </script>
+}
+
+<!-- Modal de API Key -->
+<div id="apiKeyModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white p-6 rounded-t-2xl">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold">Tu Clave API</h2>
+                    <p class="text-primary-100 mt-1">Selecciona la opción que mejor se adapte a tus necesidades</p>
+                </div>
+                <button onclick="hideApiKeyModal()" class="text-white hover:text-gray-200 transition-colors">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenido -->
+        <div class="p-6">
+            <!-- Opciones de API Key -->
+            <div id="apiKeyOptions" class="space-y-4">
+                <!-- Opción 1: Demo Gratis -->
+                <div onclick="selectApiKeyOption('demo')" class="border-2 border-gray-200 rounded-xl p-6 hover:border-primary-500 hover:bg-primary-50 cursor-pointer transition-all">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-gift text-green-600 text-xl"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900">🆓 Usar Demo Gratis</h3>
+                            </div>
+                            <ul class="text-gray-600 space-y-1 ml-15">
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-check text-green-500"></i>
+                                    <span>100 peticiones/día</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-check text-green-500"></i>
+                                    <span>Validez: 14 días</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-check text-green-500"></i>
+                                    <span>Sin tarjeta necesaria</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400 text-xl"></i>
+                    </div>
+                </div>
+
+                <!-- Opción 2: Plan Pro -->
+                <div onclick="selectApiKeyOption('pro')" class="border-2 border-gray-200 rounded-xl p-6 hover:border-primary-500 hover:bg-primary-50 cursor-pointer transition-all">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-key text-primary-600 text-xl"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900">🔑 Activar Plan Pro</h3>
+                            </div>
+                            <ul class="text-gray-600 space-y-1 ml-15">
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-check text-primary-500"></i>
+                                    <span>10K peticiones/mes</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-check text-primary-500"></i>
+                                    <span>IA completa</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-check text-primary-500"></i>
+                                    <span><strong class="text-primary-600">$19/mes</strong></span>
+                                </li>
+                            </ul>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400 text-xl"></i>
+                    </div>
+                </div>
+
+                <!-- Opción 3: Enterprise -->
+                <div onclick="selectApiKeyOption('enterprise')" class="border-2 border-gray-200 rounded-xl p-6 hover:border-primary-500 hover:bg-primary-50 cursor-pointer transition-all">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-building text-purple-600 text-xl"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900">💼 Solicitar Enterprise</h3>
+                            </div>
+                            <p class="text-gray-600 ml-15">Contactar con nuestro equipo de ventas para un plan personalizado</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Demo Key Generada (oculta inicialmente) -->
+            <div id="demoKeySection" class="hidden">
+                <div class="bg-green-50 border-2 border-green-200 rounded-xl p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <i class="fas fa-check-circle text-green-600 text-2xl"></i>
+                        <h3 class="text-xl font-bold text-gray-900">¡Clave Demo Generada!</h3>
+                    </div>
+                    <p class="text-gray-700 mb-4">Tu clave API demo ha sido generada y guardada en tu perfil. Úsala para acceder a todas las funcionalidades.</p>
+                    
+                    <div class="bg-white border-2 border-gray-200 rounded-lg p-4 mb-4">
+                        <div class="flex items-center justify-between">
+                            <code id="demoKeyDisplay" class="text-lg font-mono text-gray-800 break-all"></code>
+                            <button id="copyDemoKeyBtn" onclick="copyDemoKey()" class="ml-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                                <i class="fas fa-copy mr-2"></i>Copiar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                        <p class="text-sm text-blue-800">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            <strong>Recordatorio:</strong> Esta clave tiene una validez de 14 días y permite 100 peticiones por día.
+                        </p>
+                    </div>
+
+                    <button onclick="continueToDashboard()" class="w-full bg-gradient-to-r from-primary-600 to-primary-700 text-white py-3 rounded-lg font-semibold hover:from-primary-700 hover:to-primary-800 transition-all">
+                        Continuar al Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

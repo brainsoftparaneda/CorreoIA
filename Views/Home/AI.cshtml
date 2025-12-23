@@ -1,0 +1,284 @@
+@{
+    ViewData["Title"] = "Inteligencia Artificial - DeepSeek API";
+    var config = ViewBag.DeepSeekConfig as dynamic;
+}
+
+<div class="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+    <!-- Hero Section -->
+    <div class="bg-gradient-to-r from-primary-600 via-primary-700 to-indigo-800 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-white bg-opacity-20 rounded-2xl mb-6 backdrop-blur-sm">
+                    <i class="fas fa-brain text-4xl text-primary-100"></i>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">
+                    Inteligencia Artificial
+                </h1>
+                <p class="text-xl text-primary-100 max-w-3xl mx-auto">
+                    Potenciado por <strong>DeepSeek API</strong> - Tecnología de vanguardia para respuestas inteligentes
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- DeepSeek Introduction -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 border border-gray-100">
+            <div class="flex items-start gap-6">
+                <div class="flex-shrink-0">
+                    <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-robot text-2xl text-white"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-3">¿Qué es DeepSeek API?</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        <strong>DeepSeek</strong> es una plataforma de inteligencia artificial avanzada que proporciona capacidades de procesamiento de lenguaje natural (NLP) de clase mundial. 
+                        Nuestra aplicación utiliza la API de DeepSeek para generar respuestas inteligentes, analizar correos electrónicos y proporcionar sugerencias contextuales.
+                    </p>
+                    <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-lg">
+                        <p class="text-indigo-800 text-sm">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            <strong>Estado del servicio:</strong> 
+                            @if (config?.IsConfigured == true)
+                            {
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 ml-2">
+                                    <i class="fas fa-check-circle mr-1"></i>Configurado y operativo
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 ml-2">
+                                    <i class="fas fa-exclamation-triangle mr-1"></i>Modo demostración
+                                </span>
+                            }
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Feature 1 -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fas fa-lightbulb text-blue-600 text-xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Respuestas Inteligentes</h3>
+                <p class="text-gray-600 text-sm">
+                    Genera respuestas contextuales y profesionales adaptadas al tono y contenido del correo original.
+                </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fas fa-magic text-purple-600 text-xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Múltiples Tonos</h3>
+                <p class="text-gray-600 text-sm">
+                    Elige entre diferentes tonos: profesional, amigable, formal, casual o conciso según tus necesidades.
+                </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fas fa-chart-line text-green-600 text-xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Análisis Contextual</h3>
+                <p class="text-gray-600 text-sm">
+                    Analiza el contenido del correo para identificar urgencia, palabras clave y acciones requeridas.
+                </p>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fas fa-comments text-orange-600 text-xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Chat Interactivo</h3>
+                <p class="text-gray-600 text-sm">
+                    Utiliza el chatbot integrado para obtener respuestas rápidas y asistencia en tiempo real.
+                </p>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fas fa-shield-alt text-red-600 text-xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Seguro y Privado</h3>
+                <p class="text-gray-600 text-sm">
+                    Todas las comunicaciones con DeepSeek API están encriptadas y se procesan de forma segura.
+                </p>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fas fa-bolt text-indigo-600 text-xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Rápido y Eficiente</h3>
+                <p class="text-gray-600 text-sm">
+                    Respuestas generadas en segundos gracias a la infraestructura optimizada de DeepSeek.
+                </p>
+            </div>
+        </div>
+
+        <!-- Technical Details -->
+        <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl shadow-2xl p-8 text-white mb-8">
+            <h2 class="text-3xl font-bold mb-6 flex items-center">
+                <i class="fas fa-cog mr-3"></i>
+                Detalles Técnicos
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white bg-opacity-10 rounded-lg p-6 backdrop-blur-sm">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-link text-blue-400 mr-3"></i>
+                        <h3 class="text-lg font-semibold">Endpoint API</h3>
+                    </div>
+                    <code class="text-sm text-gray-300 bg-black bg-opacity-30 px-3 py-2 rounded block">
+                        @(config?.ApiUrl ?? "https://api.deepseek.com/v1/chat/completions")
+                    </code>
+                </div>
+                <div class="bg-white bg-opacity-10 rounded-lg p-6 backdrop-blur-sm">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-microchip text-green-400 mr-3"></i>
+                        <h3 class="text-lg font-semibold">Modelo</h3>
+                    </div>
+                    <p class="text-lg font-mono text-gray-300">
+                        @(config?.Model ?? "deepseek-chat")
+                    </p>
+                </div>
+                <div class="bg-white bg-opacity-10 rounded-lg p-6 backdrop-blur-sm">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-sliders-h text-purple-400 mr-3"></i>
+                        <h3 class="text-lg font-semibold">Parámetros</h3>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-300">Max Tokens:</span>
+                            <span class="font-mono text-white">@(config?.MaxTokens ?? 1500)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-300">Temperature:</span>
+                            <span class="font-mono text-white">@(config?.Temperature ?? 0.7)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white bg-opacity-10 rounded-lg p-6 backdrop-blur-sm">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-language text-yellow-400 mr-3"></i>
+                        <h3 class="text-lg font-semibold">Idioma</h3>
+                    </div>
+                    <p class="text-lg text-gray-300">
+                        Español (España y Latinoamérica)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-100 mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-6 flex items-center">
+                <i class="fas fa-sitemap mr-3 text-primary-600"></i>
+                ¿Cómo Funciona?
+            </h2>
+            <div class="space-y-6">
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0 w-10 h-10 bg-primary-600 text-white rounded-full flex items-center justify-center font-bold">
+                        1
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Recepción del Correo</h3>
+                        <p class="text-gray-600">
+                            El sistema recibe el correo electrónico que necesitas responder, incluyendo el remitente, asunto y contenido completo.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0 w-10 h-10 bg-primary-600 text-white rounded-full flex items-center justify-center font-bold">
+                        2
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Procesamiento con DeepSeek</h3>
+                        <p class="text-gray-600">
+                            El contenido se envía de forma segura a DeepSeek API, que analiza el contexto, tono e intención del mensaje original.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0 w-10 h-10 bg-primary-600 text-white rounded-full flex items-center justify-center font-bold">
+                        3
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Generación de Respuestas</h3>
+                        <p class="text-gray-600">
+                            DeepSeek genera múltiples opciones de respuesta adaptadas al contexto, con diferentes tonos según tus preferencias.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0 w-10 h-10 bg-primary-600 text-white rounded-full flex items-center justify-center font-bold">
+                        4
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Presentación y Selección</h3>
+                        <p class="text-gray-600">
+                            Las respuestas se presentan de forma clara y organizada, permitiéndote elegir la que mejor se adapte a tu necesidad.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benefits -->
+        <div class="bg-gradient-to-r from-primary-50 to-indigo-50 rounded-2xl p-8 border border-primary-100">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">
+                <i class="fas fa-star text-yellow-500 mr-2"></i>
+                Beneficios de Usar DeepSeek API
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                    <div>
+                        <h4 class="font-semibold text-gray-900">Alta Calidad</h4>
+                        <p class="text-sm text-gray-600">Respuestas coherentes y contextualmente apropiadas</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                    <div>
+                        <h4 class="font-semibold text-gray-900">Ahorro de Tiempo</h4>
+                        <p class="text-sm text-gray-600">Reduce el tiempo de redacción de correos en hasta un 80%</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                    <div>
+                        <h4 class="font-semibold text-gray-900">Consistencia</h4>
+                        <p class="text-sm text-gray-600">Mantén un tono profesional consistente en todas tus comunicaciones</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                    <div>
+                        <h4 class="font-semibold text-gray-900">Multilingüe</h4>
+                        <p class="text-sm text-gray-600">Soporte completo para español y otros idiomas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="mt-8 text-center">
+            <a href="/email/inbox" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-primary-600 to-indigo-600 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all hover:scale-105">
+                <i class="fas fa-rocket mr-2"></i>
+                Comenzar a Usar IA
+            </a>
+        </div>
+    </div>
+</div>

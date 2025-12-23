@@ -1,0 +1,249 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_AuthenticatedLayout.cshtml";
+}
+
+<div class="min-h-screen bg-gray-50">
+    <!-- Dashboard Content -->
+    <main class="p-6">
+        <!-- Grid de Métricas con Progress Rings -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+            <!-- Métrica 1: Emails Procesados -->
+            <div class="bg-white rounded-xl shadow-md p-6 card-hover border-2 border-transparent">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Emails Procesados</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2" id="totalEmails">0</p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="progress-ring w-16 h-16">
+                            <circle cx="32" cy="32" r="28" stroke="#e5e7eb" stroke-width="6" fill="none"></circle>
+                            <circle id="emailsProgress" cx="32" cy="32" r="28" stroke="#2563eb" stroke-width="6" fill="none" 
+                                    stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-envelope text-primary-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-gray-600">
+                        <span id="emailsToday">0</span> hoy
+                    </span>
+                    <span class="text-green-600 font-semibold flex items-center" id="emailsTrend">
+                        <i class="fas fa-arrow-up text-xs mr-1"></i>
+                        <span id="emailsChange">+12%</span>
+                    </span>
+                </div>
+                <!-- Sparkline -->
+                <div class="mt-4 h-10">
+                    <canvas id="emailsSparkline" class="sparkline"></canvas>
+                </div>
+            </div>
+
+            <!-- Métrica 2: Respuestas Generadas -->
+            <div class="bg-white rounded-xl shadow-md p-6 card-hover border-2 border-transparent">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Respuestas Generadas</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2" id="totalReplies">0</p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="progress-ring w-16 h-16">
+                            <circle cx="32" cy="32" r="28" stroke="#e5e7eb" stroke-width="6" fill="none"></circle>
+                            <circle id="repliesProgress" cx="32" cy="32" r="28" stroke="#10b981" stroke-width="6" fill="none" 
+                                    stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-robot text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-gray-600">
+                        <span id="repliesToday">0</span> hoy
+                    </span>
+                    <span class="text-green-600 font-semibold flex items-center" id="repliesTrend">
+                        <i class="fas fa-arrow-up text-xs mr-1"></i>
+                        <span id="repliesChange">+8%</span>
+                    </span>
+                </div>
+                <!-- Sparkline -->
+                <div class="mt-4 h-10">
+                    <canvas id="repliesSparkline" class="sparkline"></canvas>
+                </div>
+            </div>
+
+            <!-- Métrica 3: Tiempo Ahorrado -->
+            <div class="bg-white rounded-xl shadow-md p-6 card-hover border-2 border-transparent">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Tiempo Ahorrado</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2" id="timeSaved">0h</p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="progress-ring w-16 h-16">
+                            <circle cx="32" cy="32" r="28" stroke="#e5e7eb" stroke-width="6" fill="none"></circle>
+                            <circle id="timeProgress" cx="32" cy="32" r="28" stroke="#8b5cf6" stroke-width="6" fill="none" 
+                                    stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-clock text-purple-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-gray-600">Esta semana</span>
+                    <span class="text-purple-600 font-semibold flex items-center">
+                        <i class="fas fa-trophy text-xs mr-1"></i>
+                        <span>Excelente</span>
+                    </span>
+                </div>
+                <!-- Sparkline -->
+                <div class="mt-4 h-10">
+                    <canvas id="timeSparkline" class="sparkline"></canvas>
+                </div>
+            </div>
+
+            <!-- Métrica 4: Eficiencia -->
+            <div class="bg-white rounded-xl shadow-md p-6 card-hover border-2 border-transparent">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Eficiencia</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2" id="efficiency">0%</p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="progress-ring w-16 h-16">
+                            <circle cx="32" cy="32" r="28" stroke="#e5e7eb" stroke-width="6" fill="none"></circle>
+                            <circle id="efficiencyProgress" cx="32" cy="32" r="28" stroke="#f59e0b" stroke-width="6" fill="none" 
+                                    stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-chart-line text-yellow-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-gray-600">Tiempo promedio</span>
+                    <span class="text-yellow-600 font-semibold" id="avgResponseTime">0m</span>
+                </div>
+                <!-- Badge de Estado -->
+                <div class="mt-4">
+                    <span id="efficiencyBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        Óptimo
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos Interactivos -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Gráfico de Actividad -->
+            <div class="bg-white rounded-xl shadow-md p-6 card-hover border-2 border-transparent">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900">Actividad Diaria</h2>
+                        <p class="text-sm text-gray-600 mt-1">Emails y respuestas procesadas</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="toggleChartType('activity')" class="p-2 rounded-lg hover:bg-gray-100 transition-colors" title="Cambiar tipo de gráfico">
+                            <i class="fas fa-exchange-alt text-gray-600"></i>
+                        </button>
+                        <button onclick="exportChart('activity')" class="p-2 rounded-lg hover:bg-gray-100 transition-colors" title="Exportar">
+                            <i class="fas fa-download text-gray-600"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-80">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico de Distribución -->
+            <div class="bg-white rounded-xl shadow-md p-6 card-hover border-2 border-transparent">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900">Distribución de Tipos</h2>
+                        <p class="text-sm text-gray-600 mt-1">Clasificación de emails</p>
+                    </div>
+                    <button onclick="exportChart('distribution')" class="p-2 rounded-lg hover:bg-gray-100 transition-colors" title="Exportar">
+                        <i class="fas fa-download text-gray-600"></i>
+                    </button>
+                </div>
+                <div class="relative h-80">
+                    <canvas id="emailTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emails Recientes y Sugerencias -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Emails Recientes -->
+            <div class="bg-white rounded-xl shadow-md p-6 card-hover border-2 border-transparent">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gray-900">Emails Recientes</h2>
+                    <a href="/email/inbox" class="text-sm text-primary-600 hover:text-primary-700 font-medium">
+                        Ver todos <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+                <div id="recentEmailsContainer" class="space-y-3">
+                    <div class="text-center py-8">
+                        <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+                        <p class="mt-2 text-sm text-gray-600">Cargando emails...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sugerencias de IA -->
+            <div class="bg-white rounded-xl shadow-md p-6 card-hover border-2 border-transparent">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gray-900">Sugerencias Pendientes</h2>
+                    <button onclick="refreshSuggestions()" class="text-sm text-primary-600 hover:text-primary-700 font-medium">
+                        <i class="fas fa-sync-alt mr-1"></i>Actualizar
+                    </button>
+                </div>
+                <div id="aiSuggestionsContainer" class="space-y-3">
+                    <div class="text-center py-8">
+                        <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+                        <p class="mt-2 text-sm text-gray-600">Cargando sugerencias...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State (oculto por defecto) -->
+        <div id="emptyState" class="hidden bg-white rounded-xl shadow-md p-12 text-center">
+            <div class="max-w-md mx-auto">
+                <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-chart-bar text-gray-400 text-4xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-2">No hay datos aún</h3>
+                <p class="text-gray-600 mb-6">Comienza a usar el sistema para ver tus métricas aquí</p>
+                <a href="/email/inbox" class="inline-flex items-center px-6 py-3 bg-primary-600 text-white rounded-lg font-semibold hover:bg-primary-700 transition-colors">
+                    <i class="fas fa-inbox mr-2"></i>
+                    Ir a Bandeja
+                </a>
+            </div>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    <script src="~/js/dashboard-enhanced.js" asp-append-version="true"></script>
+
+    <script>
+        // Funciones específicas del dashboard
+        function toggleChartType(chartId) {
+            console.log('Cambiando tipo de gráfico:', chartId);
+        }
+
+        function exportChart(chartId) {
+            console.log('Exportando gráfico:', chartId);
+        }
+
+        function refreshSuggestions() {
+            console.log('Actualizando sugerencias');
+        }
+    </script>
+}

@@ -1,0 +1,5 @@
+# Excluir proyecto API del deployment de CorreoIA
+EmailAIReplyAssistant.Api/
+EmailAIReplyAssistant.Api/**
+**/EmailAIReplyAssistant.Api/**
+

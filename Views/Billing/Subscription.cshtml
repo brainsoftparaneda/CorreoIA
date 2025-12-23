@@ -1,0 +1,324 @@
+@{
+    ViewData["Title"] = "Suscripción y Facturación";
+    var subscription = ViewBag.Subscription as EmailAIReplyAssistant.Models.SubscriptionModel;
+    var plans = ViewBag.Plans as List<EmailAIReplyAssistant.Models.PlanModel> ?? new List<EmailAIReplyAssistant.Models.PlanModel>();
+    var success = ViewBag.Success as bool? ?? false;
+    var canceled = ViewBag.Canceled as bool? ?? false;
+}
+
+<div class="min-h-screen bg-gray-50">
+    <!-- Header Contextual con Breadcrumb -->
+
+    
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
+        <!-- Header -->
+        <div class="mb-6 md:mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Suscripción y Facturación</h1>
+            <p class="mt-1 md:mt-2 text-sm md:text-base text-gray-600">Gestiona tu plan y método de pago</p>
+        </div>
+
+        @if (success)
+        {
+            <div class="mb-6 bg-green-50 border-l-4 border-green-400 p-4 rounded-r-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-green-600 mr-3"></i>
+                    <p class="text-green-700">¡Pago procesado exitosamente!</p>
+                </div>
+            </div>
+        }
+
+        @if (canceled)
+        {
+            <div class="mb-6 bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-yellow-600 mr-3"></i>
+                    <p class="text-yellow-700">Pago cancelado</p>
+                </div>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="mb-6 bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                    <p class="text-red-700">@ViewBag.Error</p>
+                </div>
+            </div>
+        }
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Current Plan -->
+            <div class="lg:col-span-2 space-y-6">
+                @if (subscription != null)
+                {
+                    <!-- Current Subscription -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h2 class="text-xl font-bold text-gray-900 mb-4">Plan Actual</h2>
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-900">@subscription.PlanName</h3>
+                                    <p class="text-sm text-gray-600">@subscription.BillingCycle</p>
+                                </div>
+                                <span class="px-3 py-1 rounded @GetStatusColor(subscription.Status)">
+                                    @subscription.Status
+                                </span>
+                            </div>
+                            
+                            @if (subscription.CurrentPeriodEnd.HasValue)
+                            {
+                                <p class="text-sm text-gray-600 mb-2">
+                                    Próximo cargo: <strong>@subscription.CurrentPeriodEnd.Value.ToString("dd/MM/yyyy")</strong>
+                                </p>
+                            }
+
+                            @if (subscription.WillCancelAtPeriodEnd)
+                            {
+                                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded-r-lg mb-4">
+                                    <p class="text-sm text-yellow-700">
+                                        Tu suscripción se cancelará al final del período actual
+                                    </p>
+                                    <button onclick="resumeSubscription()" 
+                                            class="mt-2 px-3 py-1 text-sm bg-yellow-600 text-white rounded-lg hover:bg-yellow-700">
+                                        Reanudar Suscripción
+                                    </button>
+                                </div>
+                            }
+
+                            @if (subscription.PlanDetails != null)
+                            {
+                                <div class="mt-4 pt-4 border-t border-gray-200">
+                                    <h4 class="font-semibold text-gray-900 mb-2">Características:</h4>
+                                    <ul class="space-y-1 text-sm text-gray-600">
+                                        @foreach (var feature in subscription.PlanDetails.Features)
+                                        {
+                                            <li class="flex items-center">
+                                                <i class="fas fa-check text-green-600 mr-2"></i>
+                                                @feature.Key: @FormatFeatureValue(feature.Value)
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h2 class="text-xl font-bold text-gray-900 mb-4">Método de Pago</h2>
+                        @if (subscription.PaymentMethod != null)
+                        {
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-credit-card text-gray-400 mr-3 text-2xl"></i>
+                                        <div>
+                                            <p class="font-semibold text-gray-900">
+                                                @subscription.PaymentMethod.CardBrand?.ToUpper() •••• @subscription.PaymentMethod.CardLast4
+                                            </p>
+                                            <p class="text-sm text-gray-600">
+                                                Expira @subscription.PaymentMethod.CardExpMonth/@subscription.PaymentMethod.CardExpYear
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <button onclick="updatePaymentMethod()" 
+                                            class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm">
+                                        Actualizar
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="border border-gray-200 rounded-lg p-4 text-center">
+                                <p class="text-gray-600 mb-4">No hay método de pago configurado</p>
+                                <button onclick="updatePaymentMethod()" 
+                                        class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                                    Agregar Método de Pago
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <!-- Cancel Subscription -->
+                @if (subscription != null && subscription.PlanId != "free" && !subscription.WillCancelAtPeriodEnd)
+                {
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h2 class="text-xl font-bold text-gray-900 mb-4">Cancelar Suscripción</h2>
+                        <p class="text-sm text-gray-600 mb-4">
+                            Puedes cancelar tu suscripción en cualquier momento. Tu acceso continuará hasta el final del período actual.
+                        </p>
+                        <button onclick="cancelSubscription()" 
+                                class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                            Cancelar Suscripción
+                        </button>
+                    </div>
+                }
+            </div>
+
+            <!-- Available Plans -->
+            <div class="space-y-4">
+                <h2 class="text-xl font-bold text-gray-900">Planes Disponibles</h2>
+                @foreach (var plan in plans)
+                {
+                    <div class="bg-white rounded-xl shadow-md p-6 @(subscription?.PlanId == plan.Id ? "ring-2 ring-primary-500" : "")">
+                        <h3 class="text-lg font-bold text-gray-900 mb-2">@plan.Name</h3>
+                        <p class="text-sm text-gray-600 mb-4">@plan.Description</p>
+                        <div class="mb-4">
+                            <span class="text-2xl font-bold text-gray-900">
+                                $@(plan.MonthlyPrice.ToString("F2"))
+                            </span>
+                            <span class="text-sm text-gray-600">/mes</span>
+                        </div>
+                        @if (plan.AnnualPrice > 0)
+                        {
+                            <p class="text-xs text-gray-600 mb-4">
+                                O $@(plan.AnnualPrice.ToString("F2"))/año (ahorra @CalculateSavings(plan.MonthlyPrice, plan.AnnualPrice)%)
+                            </p>
+                        }
+                        @if (subscription?.PlanId != plan.Id)
+                        {
+                            <button onclick="changePlan('@plan.Id', 'monthly')" 
+                                    class="w-full px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm">
+                                @(subscription?.PlanId == "free" ? "Actualizar" : "Cambiar a este Plan")
+                            </button>
+                        }
+                        else
+                        {
+                            <button disabled 
+                                    class="w-full px-4 py-2 bg-gray-300 text-gray-600 rounded-lg cursor-not-allowed text-sm">
+                                Plan Actual
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "active" => "bg-green-100 text-green-800",
+            "trialing" => "bg-blue-100 text-blue-800",
+            "past_due" => "bg-yellow-100 text-yellow-800",
+            "canceled" => "bg-gray-100 text-gray-800",
+            _ => "bg-gray-100 text-gray-800"
+        };
+    }
+
+    private string FormatFeatureValue(object value)
+    {
+        if (value is int intValue)
+        {
+            return intValue == -1 ? "Ilimitado" : intValue.ToString();
+        }
+        return value?.ToString() ?? "";
+    }
+
+    private int CalculateSavings(decimal monthly, decimal annual)
+    {
+        if (monthly == 0) return 0;
+        var annualEquivalent = monthly * 12;
+        return (int)Math.Round(((annualEquivalent - annual) / annualEquivalent) * 100);
+    }
+}
+
+@section Scripts {
+    <script>
+        function changePlan(planId, billingCycle) {
+            if (!confirm(`¿Deseas cambiar al plan ${planId}?`)) {
+                return;
+            }
+
+            fetch('/billing/api/subscription/change-plan', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    planId: planId,
+                    billingCycle: billingCycle
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.checkoutUrl) {
+                        // Redirigir a Stripe Checkout
+                        window.location.href = data.checkoutUrl;
+                    } else {
+                        // Plan gratuito, recargar página
+                        location.reload();
+                    }
+                } else {
+                    alert('Error: ' + (data.error || 'Error desconocido'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al cambiar el plan');
+            });
+        }
+
+        function cancelSubscription() {
+            if (!confirm('¿Estás seguro de que deseas cancelar tu suscripción? Tu acceso continuará hasta el final del período actual.')) {
+                return;
+            }
+
+            fetch('/billing/api/subscription/cancel', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    cancelImmediately: false
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al cancelar la suscripción');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al cancelar la suscripción');
+            });
+        }
+
+        function resumeSubscription() {
+            fetch('/billing/api/subscription/resume', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al reanudar la suscripción');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al reanudar la suscripción');
+            });
+        }
+
+        function updatePaymentMethod() {
+            // En producción, aquí abrirías el modal de Stripe para agregar método de pago
+            alert('Funcionalidad de actualización de método de pago próximamente');
+        }
+    </script>
+}
+

@@ -1,0 +1,225 @@
+@{
+    var apiKey = ViewBag.ApiKey as string ?? "";
+    var isDemoMode = ViewBag.IsDemoMode as bool? ?? false;
+}
+
+<div class="chatbot-partial-container">
+    <!-- Área de mensajes -->
+    <div id="chatMessages" class="chat-messages p-4">
+        <div class="welcome-message text-center py-4">
+            <i class="fas fa-robot fa-2x text-primary mb-3"></i>
+            <h6>¡Hola! 👋</h6>
+            <p class="text-muted small mb-3">Soy tu asistente de IA. ¿En qué puedo ayudarte hoy?</p>
+            <div class="suggested-questions">
+                <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 suggested-question-btn" data-question="¿Cómo usar el asistente?">
+                    ¿Cómo usar el asistente?
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 suggested-question-btn" data-question="¿Qué funciones tiene?">
+                    ¿Qué funciones tiene?
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 suggested-question-btn" data-question="¿Cómo genero respuestas?">
+                    ¿Cómo genero respuestas?
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Input de mensaje -->
+    <div class="chat-input p-3 border-top bg-light">
+        <form id="chatForm" onsubmit="return window.sendChatbotMessage(event)">
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="messageInput" 
+                    class="form-control form-control-sm" 
+                    placeholder="Escribe tu mensaje..." 
+                    autocomplete="off"
+                    required>
+                <button type="button" class="btn btn-primary btn-sm" id="sendButton" onclick="window.sendChatbotMessage(event)">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .chatbot-partial-container {
+        display: flex;
+        flex-direction: column;
+        height: 600px;
+        max-height: calc(90vh - 120px);
+    }
+    
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        background-color: var(--bg-secondary);
+        min-height: 0;
+    }
+    
+    .message {
+        margin-bottom: var(--spacing-md);
+        animation: fadeIn var(--transition-slow) ease-in;
+    }
+    
+    .message.user {
+        text-align: right;
+    }
+    
+    .message.assistant {
+        text-align: left;
+    }
+    
+    .message-bubble {
+        display: inline-block;
+        max-width: 75%;
+        padding: 0.6rem 0.9rem;
+        border-radius: var(--border-radius-lg);
+        word-wrap: break-word;
+        font-size: 0.9rem;
+    }
+    
+    .message.user .message-bubble {
+        background: var(--primary-gradient);
+        color: white;
+        border-bottom-right-radius: var(--border-radius-sm);
+    }
+    
+    .message.assistant .message-bubble {
+        background-color: #e9ecef;
+        color: #333;
+        border-bottom-left-radius: var(--border-radius-sm);
+    }
+    
+    .message-time {
+        font-size: 0.7rem;
+        color: var(--gray-color);
+        margin-top: var(--spacing-xs);
+    }
+    
+    .welcome-message {
+        color: var(--gray-color);
+    }
+    
+    .suggested-questions {
+        max-width: 100%;
+    }
+    
+    .typing-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+    }
+    
+    .typing-indicator span {
+        width: 6px;
+        height: 6px;
+        border-radius: var(--border-radius-full);
+        background-color: var(--gray-color);
+        animation: typing 1.4s infinite;
+    }
+    
+    .typing-indicator span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+    
+    .typing-indicator span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+    
+    .chat-messages::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .chat-messages::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+    
+    .chat-messages::-webkit-scrollbar-thumb {
+        background: var(--primary-color);
+        border-radius: var(--border-radius-sm);
+    }
+
+    /* Estilos para HTML en las respuestas del chatbot */
+    .message.assistant .message-bubble {
+        background-color: #e9ecef;
+        color: #333;
+        border-bottom-left-radius: var(--border-radius-sm);
+    }
+    
+    .message.assistant .message-bubble p {
+        margin-bottom: 0.5rem;
+        line-height: 1.6;
+    }
+    
+    .message.assistant .message-bubble p:last-child {
+        margin-bottom: 0;
+    }
+    
+    .message.assistant .message-bubble ul,
+    .message.assistant .message-bubble ol {
+        margin: 0.5rem 0;
+        padding-left: 1.5rem;
+    }
+    
+    .message.assistant .message-bubble li {
+        margin-bottom: 0.25rem;
+        line-height: 1.5;
+    }
+    
+    .message.assistant .message-bubble strong,
+    .message.assistant .message-bubble b {
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .message.assistant .message-bubble em,
+    .message.assistant .message-bubble i {
+        font-style: italic;
+    }
+    
+    .message.assistant .message-bubble code {
+        background-color: rgba(0, 0, 0, 0.05);
+        padding: 0.2rem 0.4rem;
+        border-radius: 3px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9em;
+    }
+    
+    .message.assistant .message-bubble h3,
+    .message.assistant .message-bubble h4 {
+        margin-top: 0.75rem;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .message.assistant .message-bubble h3 {
+        font-size: 1.1rem;
+    }
+    
+    .message.assistant .message-bubble h4 {
+        font-size: 1rem;
+    }
+    
+    .message.assistant .message-bubble blockquote {
+        border-left: 3px solid #667eea;
+        padding-left: 1rem;
+        margin: 0.5rem 0;
+        font-style: italic;
+        color: #6c757d;
+    }
+</style>
+
+<script>
+    // Inicializar API key del chatbot
+    window.chatbotApiKey = '@apiKey';
+    
+    // Ejecutar inicialización cuando el contenido esté listo
+    setTimeout(function() {
+        if (typeof window.initChatbot === 'function') {
+            window.initChatbot(window.chatbotApiKey);
+        }
+    }, 100);
+</script>

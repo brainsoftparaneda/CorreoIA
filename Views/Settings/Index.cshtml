@@ -1,0 +1,752 @@
+@{
+    ViewData["Title"] = "Configuración";
+    var userId = Context.Session.GetString("UserId");
+}
+
+<div class="min-h-screen bg-gray-50">
+   
+    
+    <div class="flex">
+    <!-- Navegación Lateral -->
+    <aside class="w-64 bg-white border-r border-gray-200 flex-shrink-0 sticky top-0 h-screen overflow-y-auto">
+        <div class="p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-6">Configuración</h2>
+            <nav class="space-y-1">
+                <a href="#profile" onclick="showSection('profile')" 
+                   class="settings-nav-item active flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-user w-5"></i>
+                    <span>Perfil</span>
+                </a>
+                <a href="#account" onclick="showSection('account')" 
+                   class="settings-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-cog w-5"></i>
+                    <span>Cuenta</span>
+                </a>
+                <a href="#notifications" onclick="showSection('notifications')" 
+                   class="settings-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-bell w-5"></i>
+                    <span>Notificaciones</span>
+                </a>
+                <a href="#privacy" onclick="showSection('privacy')" 
+                   class="settings-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-shield-alt w-5"></i>
+                    <span>Privacidad</span>
+                </a>
+                <a href="#integrations" onclick="showSection('integrations')" 
+                   class="settings-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-plug w-5"></i>
+                    <span>Integraciones</span>
+                </a>
+                <a href="/settings/api-keys" 
+                   class="settings-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-key w-5"></i>
+                    <span>API Keys</span>
+                </a>
+                <a href="#appearance" onclick="showSection('appearance')" 
+                   class="settings-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-palette w-5"></i>
+                    <span>Apariencia</span>
+                </a>
+                <a href="#advanced" onclick="showSection('advanced')" 
+                   class="settings-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-sliders-h w-5"></i>
+                    <span>Avanzado</span>
+                </a>
+                <div class="border-t border-gray-200 my-4"></div>
+                <a href="#danger" onclick="showSection('danger')" 
+                   class="settings-nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                    <i class="fas fa-exclamation-triangle w-5"></i>
+                    <span>Zona de Peligro</span>
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 overflow-y-auto">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Sección: Perfil -->
+            <section id="section-profile" class="settings-section">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-900">Perfil</h1>
+                    <p class="text-gray-600 mt-1">Gestiona tu información personal</p>
+                </div>
+
+                <form id="profileForm" class="space-y-6">
+                    <!-- Foto de Perfil con Preview -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Foto de Perfil</h3>
+                        <div class="flex items-center gap-6">
+                            <div class="relative">
+                                <img id="profileImagePreview" 
+                                     src="https://ui-avatars.com/api/?name=Usuario&background=3b82f6&color=fff&size=128" 
+                                     alt="Foto de perfil" 
+                                     class="w-24 h-24 rounded-full object-cover border-4 border-gray-200">
+                                <button type="button" onclick="document.getElementById('profileImageInput').click()" 
+                                        class="absolute bottom-0 right-0 bg-primary-600 text-white rounded-full p-2 hover:bg-primary-700 transition-colors">
+                                    <i class="fas fa-camera text-sm"></i>
+                                </button>
+                                <input type="file" id="profileImageInput" accept="image/*" class="hidden" onchange="previewImage(this, 'profileImagePreview')">
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-gray-600 mb-2">JPG, PNG o GIF. Máximo 2MB.</p>
+                                <button type="button" onclick="document.getElementById('profileImageInput').click()" 
+                                        class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm">
+                                    Cambiar foto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Información Personal -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Información Personal</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Nombre *
+                                </label>
+                                <input type="text" id="firstName" required
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                       placeholder="Juan"
+                                       onblur="validateField('firstName')">
+                                <p class="text-xs text-red-600 mt-1 hidden" id="firstNameError"></p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Apellido *
+                                </label>
+                                <input type="text" id="lastName" required
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                       placeholder="Pérez"
+                                       onblur="validateField('lastName')">
+                                <p class="text-xs text-red-600 mt-1 hidden" id="lastNameError"></p>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Email *
+                                </label>
+                                <input type="email" id="email" required
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                       placeholder="juan@ejemplo.com"
+                                       onblur="validateEmail('email')">
+                                <p class="text-xs text-red-600 mt-1 hidden" id="emailError"></p>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Bio
+                                </label>
+                                <textarea id="bio" rows="3"
+                                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                          placeholder="Cuéntanos sobre ti..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="flex items-center justify-end gap-4">
+                        <button type="button" onclick="resetForm('profileForm')" 
+                                class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" 
+                                class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sección: Cuenta -->
+            <section id="section-account" class="settings-section hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-900">Cuenta</h1>
+                    <p class="text-gray-600 mt-1">Configuración de tu cuenta</p>
+                </div>
+
+                <form id="accountForm" class="space-y-6">
+                    <!-- Cambio de Contraseña -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Cambiar Contraseña</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Contraseña Actual *
+                                </label>
+                                <input type="password" id="currentPassword" required
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                       onblur="validatePassword('currentPassword')">
+                                <p class="text-xs text-red-600 mt-1 hidden" id="currentPasswordError"></p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Nueva Contraseña *
+                                </label>
+                                <input type="password" id="newPassword" required
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                       oninput="validatePasswordStrength('newPassword')">
+                                <div id="passwordStrength" class="mt-2 hidden">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                            <div id="passwordStrengthBar" class="h-full transition-all duration-300" style="width: 0%"></div>
+                                        </div>
+                                        <span id="passwordStrengthText" class="text-xs font-medium"></span>
+                                    </div>
+                                    <ul id="passwordRequirements" class="text-xs text-gray-600 space-y-1 mt-2"></ul>
+                                </div>
+                                <p class="text-xs text-red-600 mt-1 hidden" id="newPasswordError"></p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Confirmar Nueva Contraseña *
+                                </label>
+                                <input type="password" id="confirmPassword" required
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                       onblur="validatePasswordMatch()">
+                                <p class="text-xs text-red-600 mt-1 hidden" id="confirmPasswordError"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Configuración de Idioma -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Idioma y Región</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Idioma
+                                </label>
+                                <select id="language" 
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                                    <option value="es">Español</option>
+                                    <option value="en">English</option>
+                                    <option value="pt">Português</option>
+                                    <option value="fr">Français</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Zona Horaria
+                                </label>
+                                <select id="timezone" 
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                                    <option value="America/Santiago">Chile (Santiago)</option>
+                                    <option value="America/Mexico_City">México</option>
+                                    <option value="America/New_York">Estados Unidos (Este)</option>
+                                    <option value="Europe/Madrid">España</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="flex items-center justify-end gap-4">
+                        <button type="button" onclick="resetForm('accountForm')" 
+                                class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" 
+                                class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sección: Notificaciones -->
+            <section id="section-notifications" class="settings-section hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-900">Notificaciones</h1>
+                    <p class="text-gray-600 mt-1">Configura cómo recibes notificaciones</p>
+                </div>
+
+                <form id="notificationsForm" class="space-y-6">
+                    <!-- Toggles para Notificaciones -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Preferencias de Notificación</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between py-3 border-b border-gray-200">
+                                <div>
+                                    <p class="font-medium text-gray-900">Notificaciones por Email</p>
+                                    <p class="text-sm text-gray-600">Recibe notificaciones importantes por correo</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="emailNotifications" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between py-3 border-b border-gray-200">
+                                <div>
+                                    <p class="font-medium text-gray-900">Notificaciones Push</p>
+                                    <p class="text-sm text-gray-600">Recibe notificaciones en tiempo real</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="pushNotifications" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between py-3 border-b border-gray-200">
+                                <div>
+                                    <p class="font-medium text-gray-900">Notificaciones de Sistema</p>
+                                    <p class="text-sm text-gray-600">Alertas del sistema y actualizaciones</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="systemNotifications" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Radio Buttons para Frecuencia -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Frecuencia de Resumen</h3>
+                        <div class="space-y-3">
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-300 transition-colors">
+                                <input type="radio" name="summaryFrequency" value="realtime" class="w-4 h-4 text-primary-600 focus:ring-2 focus:ring-primary-500">
+                                <div class="ml-3">
+                                    <p class="font-medium text-gray-900">Tiempo Real</p>
+                                    <p class="text-sm text-gray-600">Recibe notificaciones inmediatamente</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-300 transition-colors">
+                                <input type="radio" name="summaryFrequency" value="hourly" class="w-4 h-4 text-primary-600 focus:ring-2 focus:ring-primary-500" checked>
+                                <div class="ml-3">
+                                    <p class="font-medium text-gray-900">Cada Hora</p>
+                                    <p class="text-sm text-gray-600">Resumen cada hora</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-300 transition-colors">
+                                <input type="radio" name="summaryFrequency" value="daily" class="w-4 h-4 text-primary-600 focus:ring-2 focus:ring-primary-500">
+                                <div class="ml-3">
+                                    <p class="font-medium text-gray-900">Diario</p>
+                                    <p class="text-sm text-gray-600">Resumen diario por la mañana</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="flex items-center justify-end gap-4">
+                        <button type="button" onclick="resetForm('notificationsForm')" 
+                                class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" 
+                                class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sección: Privacidad -->
+            <section id="section-privacy" class="settings-section hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-900">Privacidad</h1>
+                    <p class="text-gray-600 mt-1">Controla tu privacidad y datos</p>
+                </div>
+
+                <form id="privacyForm" class="space-y-6">
+                    <!-- Configuración de Privacidad -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Configuración de Privacidad</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between py-3 border-b border-gray-200">
+                                <div>
+                                    <p class="font-medium text-gray-900">Perfil Público</p>
+                                    <p class="text-sm text-gray-600">Permite que otros usuarios vean tu perfil</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="publicProfile" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between py-3 border-b border-gray-200">
+                                <div>
+                                    <p class="font-medium text-gray-900">Compartir Datos de Uso</p>
+                                    <p class="text-sm text-gray-600">Ayuda a mejorar el servicio compartiendo datos anónimos</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="shareUsageData" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Exportar Datos -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Exportar Datos</h3>
+                        <p class="text-sm text-gray-600 mb-4">Descarga una copia de todos tus datos</p>
+                        <button type="button" onclick="exportUserData()" 
+                                class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                            <i class="fas fa-download mr-2"></i>Exportar Datos
+                        </button>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="flex items-center justify-end gap-4">
+                        <button type="button" onclick="resetForm('privacyForm')" 
+                                class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" 
+                                class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sección: Integraciones -->
+            <section id="section-integrations" class="settings-section hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-900">Integraciones</h1>
+                    <p class="text-gray-600 mt-1">Conecta con otros servicios</p>
+                </div>
+
+                <form id="integrationsForm" class="space-y-6">
+                    <!-- URL de Webhook con Preview -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Webhook URL</h3>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                URL del Webhook
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <input type="url" id="webhookUrl" 
+                                       class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                       placeholder="https://ejemplo.com/webhook"
+                                       oninput="previewUrl('webhookUrl', 'webhookPreview')">
+                                <button type="button" onclick="testWebhook()" 
+                                        class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                                    <i class="fas fa-vial mr-1"></i>Probar
+                                </button>
+                            </div>
+                            <div id="webhookPreview" class="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-200 hidden">
+                                <p class="text-xs text-gray-600 mb-1">Vista previa:</p>
+                                <p class="text-sm font-mono text-gray-900 break-all"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Select con Búsqueda -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Servicio de Integración</h3>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Seleccionar Servicio
+                            </label>
+                            <div class="relative">
+                                <input type="text" id="integrationSearch" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                       placeholder="Buscar servicio..."
+                                       oninput="filterIntegrations(this.value)">
+                                <div id="integrationDropdown" class="hidden absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                                    <!-- Opciones se cargarán dinámicamente -->
+                                </div>
+                            </div>
+                            <select id="integrationSelect" 
+                                    class="w-full mt-2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                                <option value="">Selecciona un servicio</option>
+                                <option value="slack">Slack</option>
+                                <option value="trello">Trello</option>
+                                <option value="google-calendar">Google Calendar</option>
+                                <option value="microsoft-teams">Microsoft Teams</option>
+                                <option value="zapier">Zapier</option>
+                                <option value="ifttt">IFTTT</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="flex items-center justify-end gap-4">
+                        <button type="button" onclick="resetForm('integrationsForm')" 
+                                class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" 
+                                class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sección: Apariencia -->
+            <section id="section-appearance" class="settings-section hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-900">Apariencia</h1>
+                    <p class="text-gray-600 mt-1">Personaliza la apariencia de la aplicación</p>
+                </div>
+
+                <form id="appearanceForm" class="space-y-6">
+                    <!-- Slider para Tamaño de Fuente -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Tamaño de Fuente</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <label class="text-sm font-medium text-gray-700">Tamaño</label>
+                                    <span id="fontSizeValue" class="text-sm font-semibold text-primary-600">16px</span>
+                                </div>
+                                <input type="range" id="fontSize" min="12" max="24" value="16" step="1"
+                                       class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                                       oninput="updateSliderValue('fontSize', 'fontSizeValue', 'px')">
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>Pequeño</span>
+                                    <span>Grande</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slider para Opacidad -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Transparencia de Notificaciones</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <label class="text-sm font-medium text-gray-700">Opacidad</label>
+                                    <span id="opacityValue" class="text-sm font-semibold text-primary-600">80%</span>
+                                </div>
+                                <input type="range" id="opacity" min="0" max="100" value="80" step="5"
+                                       class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                                       oninput="updateSliderValue('opacity', 'opacityValue', '%')">
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>Transparente</span>
+                                    <span>Opaco</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tema -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Tema</h3>
+                        <div class="grid grid-cols-3 gap-4">
+                            <label class="flex flex-col items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-300 transition-colors">
+                                <input type="radio" name="theme" value="light" class="w-4 h-4 text-primary-600 focus:ring-2 focus:ring-primary-500" checked>
+                                <i class="fas fa-sun text-2xl text-yellow-500 mt-2"></i>
+                                <span class="mt-2 font-medium text-gray-900">Claro</span>
+                            </label>
+                            <label class="flex flex-col items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-300 transition-colors">
+                                <input type="radio" name="theme" value="dark" class="w-4 h-4 text-primary-600 focus:ring-2 focus:ring-primary-500">
+                                <i class="fas fa-moon text-2xl text-gray-700 mt-2"></i>
+                                <span class="mt-2 font-medium text-gray-900">Oscuro</span>
+                            </label>
+                            <label class="flex flex-col items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-300 transition-colors">
+                                <input type="radio" name="theme" value="auto" class="w-4 h-4 text-primary-600 focus:ring-2 focus:ring-primary-500">
+                                <i class="fas fa-adjust text-2xl text-gray-500 mt-2"></i>
+                                <span class="mt-2 font-medium text-gray-900">Automático</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="flex items-center justify-end gap-4">
+                        <button type="button" onclick="resetForm('appearanceForm')" 
+                                class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" 
+                                class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sección: Avanzado -->
+            <section id="section-advanced" class="settings-section hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-900">Configuración Avanzada</h1>
+                    <p class="text-gray-600 mt-1">Opciones avanzadas para usuarios expertos</p>
+                </div>
+
+                <form id="advancedForm" class="space-y-6">
+                    <!-- Configuración Avanzada -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Opciones Avanzadas</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Timeout de API (segundos)
+                                </label>
+                                <div class="flex items-center gap-4">
+                                    <input type="range" id="apiTimeout" min="5" max="120" value="30" step="5"
+                                           class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                                           oninput="updateSliderValue('apiTimeout', 'apiTimeoutValue', 's')">
+                                    <span id="apiTimeoutValue" class="text-sm font-semibold text-primary-600 w-16 text-right">30s</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Límite de Reintentos
+                                </label>
+                                <div class="flex items-center gap-4">
+                                    <input type="range" id="retryLimit" min="1" max="10" value="3" step="1"
+                                           class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                                           oninput="updateSliderValue('retryLimit', 'retryLimitValue', '')">
+                                    <span id="retryLimitValue" class="text-sm font-semibold text-primary-600 w-16 text-right">3</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="flex items-center justify-end gap-4">
+                        <button type="button" onclick="resetForm('advancedForm')" 
+                                class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" 
+                                class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sección: Zona de Peligro -->
+            <section id="section-danger" class="settings-section hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-red-600">Zona de Peligro</h1>
+                    <p class="text-gray-600 mt-1">Acciones críticas que no se pueden deshacer</p>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Eliminar Cuenta -->
+                    <div class="bg-red-50 border-2 border-red-200 rounded-xl p-6">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-red-900 mb-2">Eliminar Cuenta</h3>
+                                <p class="text-sm text-red-700 mb-4">
+                                    Una vez que elimines tu cuenta, no hay vuelta atrás. Todos tus datos serán eliminados permanentemente.
+                                </p>
+                                <button type="button" onclick="showDeleteAccountModal()" 
+                                        class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                                    <i class="fas fa-trash mr-2"></i>Eliminar Cuenta
+                                </button>
+                            </div>
+                            <i class="fas fa-exclamation-triangle text-red-500 text-3xl ml-4"></i>
+                        </div>
+                    </div>
+
+                    <!-- Desactivar Todas las Integraciones -->
+                    <div class="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-6">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-yellow-900 mb-2">Desactivar Todas las Integraciones</h3>
+                                <p class="text-sm text-yellow-700 mb-4">
+                                    Esto desactivará todas tus integraciones activas. Tendrás que reconectarlas manualmente.
+                                </p>
+                                <button type="button" onclick="showDisableIntegrationsModal()" 
+                                        class="px-6 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors">
+                                    <i class="fas fa-unlink mr-2"></i>Desactivar Integraciones
+                                </button>
+                            </div>
+                            <i class="fas fa-exclamation-circle text-yellow-500 text-3xl ml-4"></i>
+                        </div>
+                    </div>
+
+                    <!-- Resetear Todas las Configuraciones -->
+                    <div class="bg-orange-50 border-2 border-orange-200 rounded-xl p-6">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-orange-900 mb-2">Resetear Configuraciones</h3>
+                                <p class="text-sm text-orange-700 mb-4">
+                                    Restablece todas las configuraciones a sus valores predeterminados.
+                                </p>
+                                <button type="button" onclick="showResetSettingsModal()" 
+                                        class="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
+                                    <i class="fas fa-redo mr-2"></i>Resetear Configuraciones
+                                </button>
+                            </div>
+                            <i class="fas fa-undo text-orange-500 text-3xl ml-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- Modales de Confirmación -->
+<div id="deleteAccountModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 max-w-md mx-4">
+        <div class="flex items-center gap-3 mb-4">
+            <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+            <h3 class="text-xl font-bold text-gray-900">Eliminar Cuenta</h3>
+        </div>
+        <p class="text-gray-600 mb-6">
+            Esta acción no se puede deshacer. Todos tus datos serán eliminados permanentemente.
+        </p>
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+                Escribe "ELIMINAR" para confirmar
+            </label>
+            <input type="text" id="deleteConfirm" 
+                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                   placeholder="ELIMINAR">
+        </div>
+        <div class="flex items-center justify-end gap-4">
+            <button onclick="closeModal('deleteAccountModal')" 
+                    class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                Cancelar
+            </button>
+            <button onclick="confirmDeleteAccount()" 
+                    class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                Eliminar Cuenta
+            </button>
+        </div>
+    </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/settings.js" asp-append-version="true"></script>
+}
+
+<style>
+    .settings-nav-item.active {
+        background-color: #eff6ff;
+        color: #2563eb;
+        font-weight: 600;
+    }
+    
+    .settings-section {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .slider::-webkit-slider-thumb {
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #2563eb;
+        cursor: pointer;
+    }
+    
+    .slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #2563eb;
+        cursor: pointer;
+        border: none;
+    }
+</style>
+

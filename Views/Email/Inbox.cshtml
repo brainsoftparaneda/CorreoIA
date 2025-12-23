@@ -1,0 +1,470 @@
+@model EmailAIReplyAssistant.Models.EmailInboxViewModel
+@{
+    ViewData["Title"] = "Bandeja de Entrada - Asistente de Email IA";
+    Layout = "~/Views/Shared/_AuthenticatedLayout.cshtml";  
+    
+    var isAuthenticated = !Model.IsDemoMode && !string.IsNullOrEmpty(Model.UserEmail);
+    
+    // Debug: Verificar que el modelo tiene emails
+    System.Diagnostics.Debug.WriteLine($"Inbox View - Emails Count: {Model?.Emails?.Count ?? 0}, UserEmail: {Model?.UserEmail ?? "NULL"}, Mode: {Model?.Mode ?? "NULL"}");
+}
+
+<div class="min-h-screen bg-gray-50" data-mode="@Model.Mode" data-apikey="@Model.ApiKey">
+    <!-- Header Contextual con Breadcrumb -->
+    
+    <!-- Header Sticky con Búsqueda y Filtros -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
+        <div class="px-4 sm:px-6 lg:px-8 py-4">
+            <!-- Mantener el contenido del header como estaba -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Título y Stats -->
+                <div class="flex items-center justify-between lg:justify-start gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center text-white">
+                            <i class="fas fa-inbox"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-900">Bandeja de Entrada</h1>
+                            <p class="text-sm text-gray-600">
+                                <span id="totalCountDisplay">@Model.TotalCount</span> correos
+                                @if (Model.UnreadCount > 0)
+                                {
+                                    <span class="text-primary-600 font-semibold">· @Model.UnreadCount sin leer</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobileMenuToggle" class="lg:hidden p-2 text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Búsqueda y Filtros -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 lg:max-w-2xl">
+                    <!-- Búsqueda -->
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-gray-400"></i>
+                        </div>
+                        <input type="text" 
+                               id="searchInput" 
+                               class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm" 
+                               placeholder="Buscar correos..."
+                               value="@Model.SearchQuery">
+                        <button onclick="performSearch()" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                            <i class="fas fa-search text-primary-600"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Filtros Rápidos -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="applyFilter('all')" 
+                                class="filter-btn px-3 py-2 text-sm font-medium rounded-lg transition-colors @(Model.FilterBy == "all" ? "bg-primary-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200")"
+                                data-filter="all">
+                            Todos
+                        </button>
+                        <button onclick="applyFilter('unread')" 
+                                class="filter-btn px-3 py-2 text-sm font-medium rounded-lg transition-colors @(Model.FilterBy == "unread" ? "bg-primary-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200")"
+                                data-filter="unread">
+                            <i class="fas fa-envelope mr-1"></i>No leídos
+                        </button>
+                        <button onclick="applyFilter('important')" 
+                                class="filter-btn px-3 py-2 text-sm font-medium rounded-lg transition-colors @(Model.FilterBy == "important" ? "bg-red-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200")"
+                                data-filter="important">
+                            <i class="fas fa-star mr-1"></i>Importantes
+                        </button>
+                        
+                        <!-- Filtros Avanzados -->
+                        <select id="categoryFilter" onchange="applyAdvancedFilters()" 
+                                class="px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-primary-500">
+                            <option value="">Todas las categorías</option>
+                            <option value="ventas">Ventas</option>
+                            <option value="soporte">Soporte</option>
+                            <option value="marketing">Marketing</option>
+                            <option value="recursos-humanos">Recursos Humanos</option>
+                        </select>
+                        
+                        <select id="priorityFilter" onchange="applyAdvancedFilters()" 
+                                class="px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-primary-500">
+                            <option value="">Todas las prioridades</option>
+                            <option value="high">Alta</option>
+                            <option value="normal">Normal</option>
+                            <option value="low">Baja</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Acciones -->
+                <div class="flex items-center gap-2">
+                    <button onclick="refreshInbox()" class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors" title="Actualizar">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button onclick="openComposeModal()" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium text-sm">
+                        <i class="fas fa-plus mr-2"></i>Nuevo
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bulk Actions Bar (oculto por defecto) -->
+        <div id="bulkActionsBar" class="hidden bg-primary-50 border-t border-primary-200 px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <span class="text-sm font-medium text-gray-700">
+                        <span id="selectedCount">0</span> seleccionados
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="markSelectedAsRead()" class="px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-check-double mr-1"></i>Marcar leídos
+                        </button>
+                        <button onclick="markSelectedAsUnread()" class="px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-envelope mr-1"></i>Marcar no leídos
+                        </button>
+                        <button onclick="archiveSelectedEmails()" class="px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-archive mr-1"></i>Archivar
+                        </button>
+                        <button onclick="addLabelToSelected()" class="px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-tag mr-1"></i>Etiquetar
+                        </button>
+                        <button onclick="deleteSelectedEmails()" class="px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                            <i class="fas fa-trash mr-1"></i>Eliminar
+                        </button>
+                    </div>
+                </div>
+                <button onclick="clearSelection()" class="text-sm text-gray-600 hover:text-gray-900">
+                    <i class="fas fa-times mr-1"></i>Limpiar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content: Doble Panel -->
+    <div class="flex h-[calc(100vh-140px)]">
+        <!-- Panel Izquierdo: Lista de Emails -->
+        <div class="w-full lg:w-1/2 xl:w-2/5 border-r border-gray-200 bg-white overflow-hidden flex flex-col">
+            <!-- Toolbar -->
+            <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+                <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" id="selectAll" class="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-2 focus:ring-primary-500">
+                    <span class="ml-2 text-sm text-gray-700">Seleccionar todos</span>
+                </label>
+                
+                <div class="flex items-center gap-2">
+                    <select id="sortSelect" class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-primary-500">
+                        <option value="date_desc">Más reciente</option>
+                        <option value="date_asc">Más antiguo</option>
+                        <option value="from">Remitente</option>
+                        <option value="subject">Asunto</option>
+                        <option value="importance">Importancia</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Lista de Emails -->
+            <div id="emailList" class="flex-1 overflow-y-auto">
+                <!-- DEBUG INFO -->
+                @if (Model?.Emails == null)
+                {
+                    <div class="p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+                        <strong>ERROR:</strong> Model.Emails es NULL
+                    </div>
+                }
+                else if (!Model.Emails.Any())
+                {
+                    <div class="flex flex-col items-center justify-center h-full p-8 text-center">
+                        <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-inbox text-4xl text-gray-400"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">No hay correos</h3>
+                        <p class="text-gray-600 mb-6">Tu bandeja de entrada está vacía</p>
+                        <p class="text-xs text-gray-500 mb-2">DEBUG: Emails.Count = @Model.Emails.Count, UserEmail = @(Model.UserEmail ?? "NULL"), Mode = @(Model.Mode ?? "NULL")</p>
+                        <button onclick="openComposeModal()" class="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Crear nuevo correo
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <!-- DEBUG: Mostrando @Model.Emails.Count emails -->
+                    <div class="divide-y divide-gray-100">
+                        @foreach (var email in Model.Emails)
+                        {
+                            var isImportant = email.Importance == "High";
+                            var hasAttachment = email.HasAttachments;
+                            var isUnread = !email.IsRead;
+                            var priorityColor = isImportant ? "border-l-red-500" : isUnread ? "border-l-primary-500" : "border-l-transparent";
+                            var senderInitial = !string.IsNullOrEmpty(email.From) ? email.From.Substring(0, 1).ToUpper() : "?";
+                            
+                            <div class="email-row group relative border-l-4 @priorityColor bg-white hover:bg-gray-50 transition-all cursor-pointer"
+                                 data-id="@email.Id"
+                                 data-read="@email.IsRead.ToString().ToLower()"
+                                 data-important="@isImportant.ToString().ToLower()"
+                                 onclick="loadEmailPreview('@email.Id')">
+                                <div class="px-4 py-3 flex items-start gap-3">
+                                    <!-- Checkbox -->
+                                    <div class="pt-1" onclick="event.stopPropagation()">
+                                        <input type="checkbox" 
+                                               class="email-checkbox w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-2 focus:ring-primary-500"
+                                               value="@email.Id"
+                                               onclick="event.stopPropagation(); updateBulkActions()">
+                                    </div>
+                                    
+                                    <!-- Avatar -->
+                                    <div class="flex-shrink-0">
+                                        <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm
+                                                    @(isImportant ? "bg-red-500" : isUnread ? "bg-primary-600" : "bg-gray-400")">
+                                            @senderInitial
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Contenido -->
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div class="flex-1 min-w-0">
+                                                <div class="flex items-center gap-2 mb-1">
+                                                    <p class="text-sm font-semibold @(isUnread ? "text-gray-900" : "text-gray-700") truncate">
+                                                        @email.From
+                                                    </p>
+                                                    @if (isUnread)
+                                                    {
+                                                        <span class="w-2 h-2 bg-primary-600 rounded-full flex-shrink-0"></span>
+                                                    }
+                                                    @if (isImportant)
+                                                    {
+                                                        <i class="fas fa-exclamation-circle text-red-500 text-xs flex-shrink-0"></i>
+                                                    }
+                                                    @if (hasAttachment)
+                                                    {
+                                                        <i class="fas fa-paperclip text-gray-400 text-xs flex-shrink-0"></i>
+                                                    }
+                                                </div>
+                                                <p class="text-sm @(isUnread ? "font-semibold text-gray-900" : "text-gray-700") truncate mb-1">
+                                                    @email.Subject
+                                                </p>
+                                                <p class="text-xs text-gray-500 line-clamp-1">
+                                                    @(string.IsNullOrEmpty(email.Body) ? "Sin contenido" : (email.Body.Length > 100 ? email.Body.Substring(0, 100) + "..." : email.Body))
+                                                </p>
+                                            </div>
+                                            
+                                            <!-- Fecha y Acciones (visibles en hover) -->
+                                            <div class="flex-shrink-0 flex items-center gap-2">
+                                                <span class="text-xs text-gray-500 whitespace-nowrap">
+                                                    @email.ReceivedDateTime.ToString("dd/MM HH:mm")
+                                                </span>
+                                                <div class="email-actions hidden group-hover:flex items-center gap-1" onclick="event.stopPropagation()">
+                                                    <button onclick="loadEmailPreview('@email.Id')" 
+                                                            class="p-1.5 text-gray-600 hover:text-primary-600 hover:bg-primary-50 rounded transition-colors"
+                                                            title="Ver">
+                                                        <i class="fas fa-eye text-xs"></i>
+                                                    </button>
+                                                    <button onclick="showAIReplies('@email.Id')" 
+                                                            class="p-1.5 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded transition-colors"
+                                                            title="Respuestas IA">
+                                                        <i class="fas fa-robot text-xs"></i>
+                                                    </button>
+                                                    <button onclick="deleteEmail('@email.Id')" 
+                                                            class="p-1.5 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                                                            title="Eliminar">
+                                                        <i class="fas fa-trash text-xs"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <!-- Panel Derecho: Preview -->
+        <div class="hidden lg:flex lg:w-1/2 xl:w-3/5 bg-gray-50 flex-col">
+            <div id="emailPreview" class="flex-1 overflow-y-auto p-6">
+                <!-- Empty State -->
+                <div id="previewEmptyState" class="flex flex-col items-center justify-center h-full text-center">
+                    <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-envelope-open text-4xl text-gray-400"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Selecciona un correo</h3>
+                    <p class="text-gray-600">Haz clic en un correo de la lista para ver su contenido</p>
+                </div>
+                
+                <!-- Email Content (oculto por defecto) -->
+                <div id="previewContent" class="hidden">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <!-- Header -->
+                        <div class="border-b border-gray-200 pb-4 mb-4">
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex-1 pr-40">
+                                    <h2 id="previewSubject" class="text-xl font-bold text-gray-900 mb-2"></h2>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span id="previewFrom" class="text-sm text-gray-700"></span>
+                                        <span class="text-gray-400">·</span>
+                                        <span id="previewDate" class="text-sm text-gray-500"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Body -->
+                        <div id="previewBody" class="email-body-container">
+                            <!-- Contenido del email se cargará aquí -->
+                        </div>
+                        
+                        <!-- Sugerencias IA en Contexto (oculto por defecto) -->
+                        <div id="aiSuggestionsPanel" class="mt-6 border-t border-gray-200 pt-6 hidden">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                    <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                                    Sugerencias de Respuesta
+                                </h3>
+                                <button onclick="loadAISuggestions()" 
+                                        class="text-sm text-primary-600 hover:text-primary-700 font-medium">
+                                    <i class="fas fa-sync-alt mr-1"></i>Regenerar
+                                </button>
+                            </div>
+                            <div id="suggestionsContainer" class="space-y-3">
+                                <!-- Las sugerencias se cargarán aquí -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botones flotantes (fuera del previewContent para que siempre estén disponibles cuando el preview está visible) -->
+                <div id="floatingActionButtons" class="floating-action-buttons hidden">
+                    <button onclick="showAIReplies(currentEmailId)" 
+                            class="floating-btn floating-btn-ai" 
+                            title="Respuestas IA">
+                        <i class="fas fa-robot"></i>
+                        <span class="floating-btn-text">Respuestas IA</span>
+                    </button>
+                    <button onclick="replyToEmail()" 
+                            class="floating-btn floating-btn-reply" 
+                            title="Responder">
+                        <i class="fas fa-reply"></i>
+                        <span class="floating-btn-text">Responder</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script src="~/js/inbox-enhanced.js" asp-append-version="true"></script>
+
+    <style>
+        /* Mantener todos los estilos personalizados de la vista inbox aquí */
+        .email-row {
+            transition: all 0.2
+        }
+        
+        .email-row:hover {
+            background-color: rgb(249, 250, 251) !important;
+            transform: translateX(2px);
+        }
+        
+        .email-row.selected {
+            background-color: rgb(239, 246, 255) !important;
+            border-left-color: rgb(37, 99, 235) !important;
+        }
+        
+        /* Asegurar que los botones dentro de filas seleccionadas tengan buen contraste */
+        .email-row.selected .email-actions button {
+            color: rgb(55, 65, 81) !important; /* text-gray-700 */
+        }
+        
+        .email-row.selected .email-actions button:hover {
+            color: rgb(37, 99, 235) !important; /* text-primary-600 */
+        }
+        
+        /* Contenedor para preservar estilos del email */
+        .email-body-container {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: visible;
+        }
+        
+        /* Botones flotantes en el lado derecho */
+        .floating-action-buttons {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+        
+        .floating-btn {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            min-width: 56px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .floating-btn-ai {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .floating-btn-reply {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+        
+        .line-clamp-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* Asegurar que todos los inputs y textareas tengan texto negro */
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        input[type="tel"],
+        input[type="url"],
+        input[type="search"],
+        input[type="date"],
+        input[type="time"],
+        input[type="datetime-local"],
+        textarea,
+        select {
+            color: #1f2937 !important; /* text-gray-800 - negro oscuro */
+        }
+        
+        /* Asegurar que los placeholders sean visibles pero no confundan */
+        input::placeholder,
+        textarea::placeholder {
+            color: #9ca3af !important; /* text-gray-400 - gris claro para placeholder */
+            opacity: 1;
+        }
+    </style>
+}

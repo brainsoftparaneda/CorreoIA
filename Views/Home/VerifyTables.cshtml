@@ -1,0 +1,97 @@
+@{
+    ViewData["Title"] = "Verificación de Tablas";
+    var results = ViewBag.Results as List<dynamic> ?? new List<dynamic>();
+    var existingCount = ViewBag.ExistingCount ?? 0;
+    var missingCount = ViewBag.MissingCount ?? 0;
+    var totalCount = ViewBag.TotalCount ?? 0;
+}
+
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-xl shadow-md p-6 md:p-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-6">Verificación de Tablas en Base de Datos</h1>
+
+            @if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <div class="mb-6 bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                        <p class="text-red-700">@ViewBag.Error</p>
+                    </div>
+                </div>
+            }
+
+            <!-- Resumen -->
+            <div class="mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div class="text-2xl font-bold text-blue-900">@totalCount</div>
+                    <div class="text-sm text-blue-700">Total de Tablas</div>
+                </div>
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                    <div class="text-2xl font-bold text-green-900">@existingCount</div>
+                    <div class="text-sm text-green-700">Tablas Existentes</div>
+                </div>
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                    <div class="text-2xl font-bold text-red-900">@missingCount</div>
+                    <div class="text-sm text-red-700">Tablas Faltantes</div>
+                </div>
+            </div>
+
+            <!-- Lista de Tablas -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tabla</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @foreach (var result in results)
+                        {
+                            var exists = result.Exists;
+                            <tr class="@(exists ? "bg-green-50" : "bg-red-50")">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                    @result.Table
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm @(exists ? "text-green-700" : "text-red-700")">
+                                    @result.Status
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (missingCount > 0)
+            {
+                <div class="mt-6 bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">
+                    <div class="flex items-start">
+                        <i class="fas fa-exclamation-triangle text-yellow-600 mr-3 mt-1"></i>
+                        <div>
+                            <h3 class="font-semibold text-yellow-900 mb-2">Acción Requerida</h3>
+                            <p class="text-yellow-700 mb-2">Hay @missingCount tabla(s) faltante(s). Para crearlas, ejecuta:</p>
+                            <code class="block bg-yellow-100 p-2 rounded text-sm text-yellow-900">dotnet ef database update</code>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="mt-6 bg-green-50 border-l-4 border-green-400 p-4 rounded-r-lg">
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-green-600 mr-3"></i>
+                        <p class="text-green-700 font-semibold">✓ Todas las tablas están creadas correctamente.</p>
+                    </div>
+                </div>
+            }
+
+            <div class="mt-6">
+                <a href="/" class="text-primary-600 hover:text-primary-700 font-semibold">
+                    <i class="fas fa-arrow-left mr-2"></i>Volver al inicio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+

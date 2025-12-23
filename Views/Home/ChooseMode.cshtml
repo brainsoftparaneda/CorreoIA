@@ -1,0 +1,167 @@
+@{
+    ViewData["Title"] = "Seleccionar Modo - Asistente de Email IA";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold mb-3">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    ¿Cómo quieres acceder?
+                </h1>
+                <p class="lead text-muted">
+                    Selecciona el método de acceso que prefieras
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Modo Real con Outlook -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-2 border-primary shadow-lg">
+                        <div class="card-header bg-primary text-white text-center py-4">
+                            <i class="fas fa-envelope fa-3x mb-3"></i>
+                            <h3 class="card-title mb-0">Outlook 365 Real</h3>
+                        </div>
+                        <div class="card-body text-center p-4">
+                            <h4 class="text-primary mb-3">
+                                <i class="fas fa-user-check me-2"></i>
+                                Autenticación Personal
+                            </h4>
+                            <p class="card-text mb-4">
+                                Conéctate con tu cuenta real de Office 365 Outlook para acceder a tus emails, contactos y calendario.
+                            </p>
+                            <ul class="list-unstyled text-start mb-4">
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Tus emails reales
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Envío de respuestas reales
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Sincronización en tiempo real
+                                </li>
+                                <li>
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Seguridad empresarial
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 p-4">
+                            <a href="/auth/login" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Iniciar Sesión con Microsoft
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modo Demo -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-2 border-success shadow-lg">
+                        <div class="card-header bg-success text-white text-center py-4">
+                            <i class="fas fa-robot fa-3x mb-3"></i>
+                            <h3 class="card-title mb-0">Modo Demo</h3>
+                        </div>
+                        <div class="card-body text-center p-4">
+                            <h4 class="text-success mb-3">
+                                <i class="fas fa-vial me-2"></i>
+                                Prueba sin Configuración
+                            </h4>
+                            <p class="card-text mb-4">
+                                Prueba todas las funciones con datos de demostración. Perfecto para evaluación sin necesidad de cuenta real.
+                            </p>
+                            <ul class="list-unstyled text-start mb-4">
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Datos de ejemplo realistas
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Todas las funciones de IA
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Sin configuración necesaria
+                                </li>
+                                <li>
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Ideal para pruebas
+                                </li>
+                            </ul>
+                            <div class="alert alert-info">
+                                <i class="fas fa-key me-2"></i>
+                                <strong>Clave Demo:</strong> <code>DEMO-12345-67890</code>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 p-4">
+                            <form method="get" action="/email/inbox" class="mb-3">
+                                <div class="input-group input-group-lg">
+                                    <input type="text" 
+                                           class="form-control" 
+                                           name="apiKey" 
+                                           value="DEMO-12345-67890"
+                                           placeholder="Clave API">
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-rocket me-2"></i>Probar Demo
+                                    </button>
+                                </div>
+                            </form>
+                            <a href="/" class="btn btn-outline-success w-100">
+                                <i class="fas fa-home me-2"></i>
+                                Volver al Inicio
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información adicional -->
+            <div class="card mt-4 border-info">
+                <div class="card-body">
+                    <h5 class="card-title text-info">
+                        <i class="fas fa-question-circle me-2"></i>
+                        ¿Cuál modo elegir?
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Elige <span class="text-primary">Outlook Real</span> si:</h6>
+                            <ul>
+                                <li>Tienes cuenta de Office 365</li>
+                                <li>Quieres trabajar con tus emails reales</li>
+                                <li>Necesitas enviar respuestas reales</li>
+                                <li>Ya configuraste una app en Azure AD</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Elige <span class="text-success">Modo Demo</span> si:</h6>
+                            <ul>
+                                <li>Quieres probar rápido</li>
+                                <li>No tienes cuenta de Office 365</li>
+                                <li>Estás evaluando el sistema</li>
+                                <li>No quieres configurar Azure AD</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-seleccionar modo si hay parámetros
+            const urlParams = new URLSearchParams(window.location.search);
+            const mode = urlParams.get('mode');
+            
+            if (mode === 'demo') {
+                document.querySelector('input[name="apiKey"]').focus();
+            }
+        });
+    </script>
+}

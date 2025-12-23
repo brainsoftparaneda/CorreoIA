@@ -1,0 +1,375 @@
+@{
+    ViewData["Title"] = "Analíticas Avanzadas";
+    var dashboard = ViewBag.Dashboard as EmailAIReplyAssistant.Models.AnalyticsDashboardModel;
+    var filter = ViewBag.Filter as EmailAIReplyAssistant.Models.AnalyticsFilter;
+}
+
+<div class="min-h-screen bg-gray-50">
+
+    
+    <!-- Header Sticky con Acciones -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Analíticas Avanzadas</h1>
+                    <p class="mt-1 text-sm text-gray-600">Dashboard tipo Data Studio con visualizaciones interactivas</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleComparisonMode()" id="comparisonModeBtn"
+                            class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm text-gray-900">
+                        <i class="fas fa-balance-scale mr-2"></i>Modo Comparación
+                    </button>
+                    <button onclick="exportData('csv')" 
+                            class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm text-gray-900">
+                        <i class="fas fa-download mr-2"></i>CSV
+                    </button>
+                    <button onclick="exportData('pdf')" 
+                            class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm text-gray-900">
+                        <i class="fas fa-file-pdf mr-2"></i>PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filtros Globales Persistentes -->
+    <div class="bg-white border-b border-gray-200 sticky top-[73px] z-40 shadow-sm">
+        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row gap-4">
+                <div class="flex flex-wrap items-center gap-4 flex-1">
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm font-medium text-gray-700 whitespace-nowrap">Desde:</label>
+                        <input type="date" id="startDate" 
+                               value="@(filter?.StartDate?.ToString("yyyy-MM-dd") ?? DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd"))"
+                               class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
+                               onchange="applyGlobalFilters()">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm font-medium text-gray-700 whitespace-nowrap">Hasta:</label>
+                        <input type="date" id="endDate" 
+                               value="@(filter?.EndDate?.ToString("yyyy-MM-dd") ?? DateTime.UtcNow.ToString("yyyy-MM-dd"))"
+                               class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
+                               onchange="applyGlobalFilters()">
+                    </div>
+                    <select id="period" 
+                            class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
+                            onchange="applyGlobalFilters()">
+                        <option value="day">Diario</option>
+                        <option value="week" selected>Semanal</option>
+                        <option value="month">Mensual</option>
+                    </select>
+                    <select id="categoryFilter" 
+                            class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
+                            onchange="applyGlobalFilters()">
+                        <option value="all">Todas las categorías</option>
+                        <option value="productivity">Productividad</option>
+                        <option value="automation">Automatización</option>
+                        <option value="ai">IA</option>
+                    </select>
+                    <button onclick="resetFilters()" 
+                            class="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 transition-colors">
+                        <i class="fas fa-redo mr-1"></i>Resetear
+                    </button>
+                </div>
+                
+                <!-- Comparación A/B -->
+                <div id="comparisonFilters" class="hidden flex items-center gap-4 border-l border-gray-200 pl-4">
+                    <span class="text-sm font-medium text-gray-700">Comparar:</span>
+                    <div class="flex items-center gap-2">
+                        <input type="date" id="period1Start" 
+                               class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
+                               placeholder="Período 1 inicio">
+                        <span class="text-gray-400">-</span>
+                        <input type="date" id="period1End" 
+                               class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
+                               placeholder="Período 1 fin">
+                    </div>
+                    <span class="text-gray-400">vs</span>
+                    <div class="flex items-center gap-2">
+                        <input type="date" id="period2Start" 
+                               class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
+                               placeholder="Período 2 inicio">
+                        <span class="text-gray-400">-</span>
+                        <input type="date" id="period2End" 
+                               class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
+                               placeholder="Período 2 fin">
+                    </div>
+                    <button onclick="applyComparison()" 
+                            class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm">
+                        <i class="fas fa-chart-line mr-1"></i>Aplicar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Grid -->
+    <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Métricas Principales con Sparklines -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between mb-2">
+                    <p class="text-sm font-medium text-gray-600">Emails Procesados</p>
+                    <i class="fas fa-envelope text-blue-500"></i>
+                </div>
+                <div class="flex items-end justify-between">
+                    <p class="text-3xl font-bold text-gray-900" id="totalEmails">0</p>
+                    <div class="sparkline-container" id="emailsSparkline"></div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">
+                    <span id="emailsChange" class="font-semibold">+0%</span> vs período anterior
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between mb-2">
+                    <p class="text-sm font-medium text-gray-600">Respuestas Generadas</p>
+                    <i class="fas fa-reply text-green-500"></i>
+                </div>
+                <div class="flex items-end justify-between">
+                    <p class="text-3xl font-bold text-gray-900" id="totalReplies">0</p>
+                    <div class="sparkline-container" id="repliesSparkline"></div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">
+                    <span id="repliesChange" class="font-semibold">+0%</span> vs período anterior
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between mb-2">
+                    <p class="text-sm font-medium text-gray-600">Tiempo Ahorrado</p>
+                    <i class="fas fa-clock text-purple-500"></i>
+                </div>
+                <div class="flex items-end justify-between">
+                    <p class="text-3xl font-bold text-gray-900" id="timeSaved">0h</p>
+                    <div class="sparkline-container" id="timeSavedSparkline"></div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">
+                    <span id="timeSavedChange" class="font-semibold">+0%</span> vs período anterior
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow">
+                <div class="flex items-center justify-between mb-2">
+                    <p class="text-sm font-medium text-gray-600">Score Productividad</p>
+                    <i class="fas fa-chart-line text-orange-500"></i>
+                </div>
+                <div class="flex items-end justify-between">
+                    <p class="text-3xl font-bold text-gray-900" id="productivityScore">0</p>
+                    <div class="sparkline-container" id="productivitySparkline"></div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">
+                    <span id="productivityChange" class="font-semibold">+0%</span> vs período anterior
+                </p>
+            </div>
+        </div>
+
+        <!-- Grid Principal de Visualizaciones -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" id="dashboardGrid">
+            <!-- Card 1: Line Chart - Volumen de Emails -->
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200 lg:col-span-2">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-900">Volumen de Emails en el Tiempo</h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleChartType('emailVolumeChart')" 
+                                class="p-2 text-gray-400 hover:text-gray-600 transition-colors" title="Cambiar tipo">
+                            <i class="fas fa-exchange-alt"></i>
+                        </button>
+                        <button onclick="exportChart('emailVolumeChart')" 
+                                class="p-2 text-gray-400 hover:text-gray-600 transition-colors" title="Exportar">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-80">
+                    <canvas id="emailVolumeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card 2: Donut Chart - Distribución de Emails -->
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-900">Distribución de Emails</h3>
+                    <button onclick="exportChart('emailDistributionChart')" 
+                            class="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+                <div class="relative h-80">
+                    <canvas id="emailDistributionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card 3: Bar Chart Horizontal - Top Reglas -->
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-900">Top Reglas por Rendimiento</h3>
+                    <button onclick="exportChart('topRulesChart')" 
+                            class="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+                <div class="relative h-80">
+                    <canvas id="topRulesChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card 4: Bar Chart Vertical - Generación de Respuestas -->
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-900">Respuestas Generadas</h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleChartType('replyGenerationChart')" 
+                                class="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                            <i class="fas fa-exchange-alt"></i>
+                        </button>
+                        <button onclick="exportChart('replyGenerationChart')" 
+                                class="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-80">
+                    <canvas id="replyGenerationChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card 5: Pie Chart - Tono de Respuestas -->
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-900">Tono de Respuestas</h3>
+                    <button onclick="exportChart('replyToneChart')" 
+                            class="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+                <div class="relative h-80">
+                    <canvas id="replyToneChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card 6: Heatmap - Actividad Temporal -->
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200 lg:col-span-2">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-900">Actividad por Día y Hora</h3>
+                    <button onclick="exportChart('activityHeatmap')" 
+                            class="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+                <div class="relative h-80">
+                    <canvas id="activityHeatmap"></canvas>
+                </div>
+            </div>
+
+            <!-- Card 7: Tabla de Datos Detallados -->
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200 lg:col-span-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-900">Datos Detallados</h3>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="tableSearch" 
+                               placeholder="Buscar..." 
+                               class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500">
+                        <button onclick="exportTable()" 
+                                class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm">
+                            <i class="fas fa-download mr-1"></i>Exportar
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Emails</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Respuestas</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tiempo Ahorrado</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tendencia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailedTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Datos se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Card 8: Comparación A/B (cuando está activa) -->
+            <div id="comparisonCard" class="bg-white rounded-xl shadow-md p-6 border border-gray-200 lg:col-span-3 hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-900">Comparación de Períodos</h3>
+                    <button onclick="closeComparison()" 
+                            class="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="text-sm font-semibold text-gray-700 mb-4">Período 1</h4>
+                        <div class="relative h-64">
+                            <canvas id="comparisonChart1"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-semibold text-gray-700 mb-4">Período 2</h4>
+                        <div class="relative h-64">
+                            <canvas id="comparisonChart2"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div id="comparisonMetrics" class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <!-- Métricas comparativas se cargarán aquí -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<!-- Chart.js Plugin for Heatmap -->
+<script src="https://cdn.jsdelivr.net/npm/chartjs-chart-heatmap@0.3.0/dist/chartjs-chart-heatmap.min.js"></script>
+<!-- Sparkline.js -->
+<script src="https://cdn.jsdelivr.net/npm/jquery-sparkline@2.1.2/jquery.sparkline.min.js"></script>
+<!-- jQuery (para Sparkline) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+@section Scripts {
+    <script src="~/js/analytics-advanced.js" asp-append-version="true"></script>
+    <script>
+        @if (dashboard != null)
+        {
+            <text>
+            window.analyticsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(dashboard));
+            </text>
+        }
+    </script>
+}
+
+<style>
+    .sparkline-container {
+        width: 80px;
+        height: 30px;
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 400px;
+    }
+    
+    /* Heatmap styles */
+    .heatmap-cell {
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+    
+    .heatmap-cell:hover {
+        opacity: 0.8;
+    }
+    
+    /* Comparación A/B */
+    .comparison-active {
+        border-left: 4px solid #2563eb;
+    }
+</style>

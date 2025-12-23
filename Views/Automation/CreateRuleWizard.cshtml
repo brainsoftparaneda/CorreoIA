@@ -1,0 +1,166 @@
+@{
+    ViewData["Title"] = "Crear Nueva Regla - Asistente";
+}
+
+<div class="min-h-screen bg-gray-50">
+
+    
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Progress Indicator -->
+        <div class="mb-8">
+            <div class="flex items-center justify-center">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <div id="step1-indicator" class="w-10 h-10 bg-primary-600 text-white rounded-full flex items-center justify-center font-bold">1</div>
+                        <span class="ml-2 text-sm font-medium text-primary-600">Trigger</span>
+                    </div>
+                    <div class="w-16 h-1 bg-gray-300" id="step1-line"></div>
+                    <div class="flex items-center">
+                        <div id="step2-indicator" class="w-10 h-10 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center font-bold">2</div>
+                        <span class="ml-2 text-sm font-medium text-gray-500">Condiciones</span>
+                    </div>
+                    <div class="w-16 h-1 bg-gray-300" id="step2-line"></div>
+                    <div class="flex items-center">
+                        <div id="step3-indicator" class="w-10 h-10 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center font-bold">3</div>
+                        <span class="ml-2 text-sm font-medium text-gray-500">Acciones</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="bg-white rounded-xl shadow-md p-6 md:p-8">
+            <form id="ruleWizardForm">
+                <!-- Paso 1: Trigger -->
+                <div id="step1" class="step-content">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Paso 1: Seleccionar Trigger</h2>
+                    <p class="text-gray-600 mb-6">¿Cuándo debe ejecutarse esta regla?</p>
+
+                    <div class="space-y-4">
+                        <label class="flex items-start p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-500 transition-all">
+                            <input type="radio" name="triggerType" value="email_received" class="mt-1 mr-4" required>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-semibold text-gray-900">Email Recibido</h3>
+                                    <i class="fas fa-envelope text-primary-600"></i>
+                                </div>
+                                <p class="text-sm text-gray-600">Se ejecuta cuando llega un nuevo email</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-500 transition-all">
+                            <input type="radio" name="triggerType" value="specific_time" class="mt-1 mr-4">
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-semibold text-gray-900">Hora Específica</h3>
+                                    <i class="fas fa-clock text-primary-600"></i>
+                                </div>
+                                <p class="text-sm text-gray-600">Se ejecuta a una hora determinada</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-500 transition-all">
+                            <input type="radio" name="triggerType" value="daily" class="mt-1 mr-4">
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-semibold text-gray-900">Diariamente</h3>
+                                    <i class="fas fa-calendar-day text-primary-600"></i>
+                                </div>
+                                <p class="text-sm text-gray-600">Se ejecuta todos los días a la misma hora</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-500 transition-all">
+                            <input type="radio" name="triggerType" value="weekly" class="mt-1 mr-4">
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-semibold text-gray-900">Semanalmente</h3>
+                                    <i class="fas fa-calendar-week text-primary-600"></i>
+                                </div>
+                                <p class="text-sm text-gray-600">Se ejecuta en días específicos de la semana</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Parámetros adicionales según trigger -->
+                    <div id="triggerParams" class="mt-6 hidden">
+                        <h3 class="font-semibold text-gray-900 mb-3">Configuración Adicional</h3>
+                        <div id="triggerParamsContent"></div>
+                    </div>
+                </div>
+
+                <!-- Paso 2: Condiciones -->
+                <div id="step2" class="step-content hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Paso 2: Agregar Condiciones</h2>
+                    <p class="text-gray-600 mb-6">Filtra los emails que cumplen estas condiciones</p>
+
+                    <div id="conditionsContainer" class="space-y-4">
+                        <!-- Las condiciones se agregarán dinámicamente -->
+                    </div>
+
+                    <button type="button" onclick="addCondition()" class="mt-4 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-primary-500 hover:text-primary-600 transition-colors w-full">
+                        <i class="fas fa-plus mr-2"></i>Agregar Condición
+                    </button>
+                </div>
+
+                <!-- Paso 3: Acciones -->
+                <div id="step3" class="step-content hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Paso 3: Definir Acciones</h2>
+                    <p class="text-gray-600 mb-6">¿Qué debe hacer la regla cuando se cumplan las condiciones?</p>
+
+                    <div id="actionsContainer" class="space-y-4">
+                        <!-- Las acciones se agregarán dinámicamente -->
+                    </div>
+
+                    <button type="button" onclick="addAction()" class="mt-4 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-primary-500 hover:text-primary-600 transition-colors w-full">
+                        <i class="fas fa-plus mr-2"></i>Agregar Acción
+                    </button>
+
+                    <!-- Información de la regla -->
+                    <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+                        <h3 class="font-semibold text-gray-900 mb-3">Información de la Regla</h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nombre de la Regla</label>
+                                <input type="text" id="ruleName" name="ruleName" required
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                       placeholder="Ej: Responder emails importantes">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Descripción (opcional)</label>
+                                <textarea id="ruleDescription" name="ruleDescription" rows="3"
+                                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                          placeholder="Describe qué hace esta regla"></textarea>
+                            </div>
+                            <div>
+                                <label class="flex items-center">
+                                    <input type="checkbox" id="ruleIsActive" name="ruleIsActive" checked class="mr-2">
+                                    <span class="text-sm text-gray-700">Activar regla inmediatamente</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex items-center justify-between mt-8 pt-6 border-t border-gray-200">
+                    <button type="button" onclick="previousStep()" id="prevBtn" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors hidden">
+                        <i class="fas fa-arrow-left mr-2"></i>Anterior
+                    </button>
+                    <div class="flex-1"></div>
+                    <button type="button" onclick="nextStep()" id="nextBtn" class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                        Siguiente<i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                    <button type="submit" id="submitBtn" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors hidden">
+                        <i class="fas fa-check mr-2"></i>Crear Regla
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/rule-wizard.js" asp-append-version="true"></script>
+}
+

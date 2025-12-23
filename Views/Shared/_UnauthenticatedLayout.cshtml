@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - EmailAIReplyAssistant</title>
+    
+    <!-- Font Awesome (Local) -->
+    <link rel="stylesheet" href="~/lib/font-awesome/css/all.min.css" asp-append-version="true">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/loading.css" asp-append-version="true" />
+    
+    <!-- Tailwind CSS via CDN con configuración completa -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        secondary: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
+                        'strong': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+                    },
+                    backgroundImage: {
+                        'gradient-primary': 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
+                        'gradient-purple': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        'gradient-blue-purple': 'linear-gradient(135deg, #3b82f6 0%, #764ba2 100%)',
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+   <link rel="stylesheet" href="~/css/global-styles.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/loading.css" asp-append-version="true">
+    
+    @await RenderSectionAsync("Styles", required: false)
+    @await RenderSectionAsync("HeadScripts", required: false)
+</head>
+<body class="bg-gray-50">
+    <!-- Header con navegación responsiva -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a class="flex items-center space-x-2 text-xl font-bold text-primary-600 hover:text-primary-700" 
+                       asp-area="" asp-controller="Home" asp-action="Index">
+                        <i class="fas fa-robot text-primary-500"></i>
+                        <span>Email AI Assistant</span>
+                    </a>
+                </div>
+                
+                <!-- Menú de navegación - Desktop -->
+                <div class="hidden md:flex items-center space-x-2">
+                    <!-- Enlaces de navegación -->
+                    <div class="flex items-center space-x-1 mr-4">
+                        <a class="px-3 py-2 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-100 hover:text-primary-600" 
+                           asp-controller="Home" asp-action="Index">
+                            <i class="fas fa-home mr-1"></i>Inicio
+                        </a>
+                        <a class="px-3 py-2 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-100 hover:text-primary-600" 
+                           href="#features">
+                            <i class="fas fa-star mr-1"></i>Características
+                        </a>
+                        <a class="px-3 py-2 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-100 hover:text-primary-600" 
+                           asp-controller="Pricing" asp-action="Index">
+                            <i class="fas fa-tag mr-1"></i>Precios
+                        </a>
+                        <a class="px-3 py-2 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-100 hover:text-primary-600" 
+                           asp-controller="Home" asp-action="About">
+                            <i class="fas fa-info-circle mr-1"></i>Acerca de
+                        </a>
+                    </div>
+                    
+                    <!-- Separador visual -->
+                    <div class="h-6 w-px bg-gray-300 mx-2"></div>
+                    
+                    <!-- Botones de autenticación -->
+                    <div class="flex items-center space-x-2">
+                        <a class="btn-outline px-4 py-2 text-sm font-medium" 
+                           asp-controller="Auth" asp-action="Login">
+                            <i class="fas fa-sign-in-alt mr-1"></i>Iniciar Sesión
+                        </a>
+                        <a class="btn-primary px-4 py-2 text-sm font-medium" 
+                           asp-controller="Auth" asp-action="Register">
+                            <i class="fas fa-rocket mr-1"></i>Comenzar Gratis
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Menú hamburguesa para móvil -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" 
+                            class="p-2 rounded-md text-gray-700 hover:text-primary-600 hover:bg-gray-100">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Menú móvil desplegable -->
+            <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-200 shadow-lg rounded-b-lg">
+                <div class="px-2 pt-2 pb-3 space-y-1">
+                    <a class="block px-3 py-2 text-gray-700 rounded-md hover:bg-gray-100 hover:text-primary-600 font-medium" 
+                       asp-controller="Home" asp-action="Index">
+                        <i class="fas fa-home mr-2"></i>Inicio
+                    </a>
+                    <a class="block px-3 py-2 text-gray-700 rounded-md hover:bg-gray-100 hover:text-primary-600 font-medium" 
+                       href="#features">
+                        <i class="fas fa-star mr-2"></i>Características
+                    </a>
+                    <a class="block px-3 py-2 text-gray-700 rounded-md hover:bg-gray-100 hover:text-primary-600 font-medium" 
+                       asp-controller="Pricing" asp-action="Index">
+                        <i class="fas fa-tag mr-2"></i>Precios
+                    </a>
+                    <a class="block px-3 py-2 text-gray-700 rounded-md hover:bg-gray-100 hover:text-primary-600 font-medium" 
+                       asp-controller="Home" asp-action="About">
+                        <i class="fas fa-info-circle mr-2"></i>Acerca de
+                    </a>
+                    
+                    <div class="border-t border-gray-200 my-2"></div>
+                    
+                    <a class="block px-3 py-2 text-primary-600 rounded-md hover:bg-primary-50 font-medium" 
+                       asp-controller="Auth" asp-action="Login">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Iniciar Sesión
+                    </a>
+                    <a class="block btn-primary px-3 py-2 text-center" 
+                       asp-controller="Auth" asp-action="Register">
+                        <i class="fas fa-rocket mr-2"></i>Comenzar Gratis
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="min-h-screen">
+        <main role="main" class="pb-8" id="mainContent">
+            @RenderBody()
+        </main>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="bg-gradient-to-r from-gray-900 to-gray-800 text-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+                <div class="mb-6 md:mb-0">
+                    <h5 class="text-lg font-semibold mb-2">Email AI Reply Assistant</h5>
+                    <p class="text-gray-300 mb-1">Tu asistente inteligente para gestionar correos electrónicos</p>
+                    <p class="text-sm text-gray-400">Powered by AI • Secure • Efficient</p>
+                </div>
+                <div class="text-left md:text-right">
+                    <p class="text-gray-300 mb-3">&copy; 2025 - EmailAIReplyAssistant</p>
+                    <div class="flex flex-wrap gap-4 justify-start md:justify-end">
+                        <a href="#" class="text-gray-400 hover:text-white" title="Twitter">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white" title="GitHub">
+                            <i class="fab fa-github text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white" title="LinkedIn">
+                            <i class="fab fa-linkedin text-xl"></i>
+                        </a>
+                        <a asp-controller="Home" asp-action="About" 
+                           class="text-gray-400 hover:text-white text-sm">
+                            Acerca de
+                        </a>
+                        <a asp-controller="Home" asp-action="Privacy" 
+                           class="text-gray-400 hover:text-white text-sm">
+                            Política de Privacidad
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Script para menú móvil -->
+    <script>
+        $(document).ready(function() {
+            // Toggle del menú móvil
+            $('#mobile-menu-button').click(function() {
+                $('#mobile-menu').slideToggle(200);
+            });
+            
+            // Cerrar menú al hacer clic fuera
+            $(document).click(function(event) {
+                if (!$(event.target).closest('#mobile-menu-button, #mobile-menu').length) {
+                    $('#mobile-menu').slideUp(200);
+                }
+            });
+            
+            // Cerrar menú al hacer clic en un enlace
+            $('#mobile-menu a').click(function() {
+                $('#mobile-menu').slideUp(200);
+            });
+            
+            // Smooth scroll para anclas
+            $('a[href^="#"]').on('click', function(event) {
+                if (this.hash !== "") {
+                    event.preventDefault();
+                    const hash = this.hash;
+                    $('html, body').animate({
+                        scrollTop: $(hash).offset().top - 80
+                    }, 800);
+                }
+            });
+        });
+        
+        // Global Loading Handler
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mostrar/ocultar loading global
+            window.showGlobalLoading = function() {
+                document.body.classList.add('loading');
+            };
+            
+            window.hideGlobalLoading = function() {
+                document.body.classList.remove('loading');
+            };
+            
+            // Interceptar clicks en enlaces para mostrar loading
+            document.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    if (this.getAttribute('href') && 
+                        !this.getAttribute('href').startsWith('#') &&
+                        !this.getAttribute('href').startsWith('javascript:')) {
+                        window.showGlobalLoading();
+                    }
+                });
+            });
+        });
+    </script>
+    
+    <!-- Scripts personalizados -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

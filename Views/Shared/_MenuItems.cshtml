@@ -1,0 +1,41 @@
+@{
+    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+    var onClick = ViewBag.OnClick as string;
+}
+
+@functions {
+    string GetActiveClass(string action, string controller, string currentAction, string currentController)
+    {
+        var isActive = (!string.IsNullOrEmpty(action) && action == currentAction) || 
+                      (!string.IsNullOrEmpty(controller) && controller == currentController);
+        return isActive ? "bg-primary-50 text-primary-700 font-medium" : "text-gray-700 hover:bg-gray-100";
+    }
+}
+
+<!-- Menú consolidado - Se reutiliza en todas las vistas -->
+@{
+    var menuItems = new[]
+    {
+        new { Url = "/home/dashboard", Icon = "fa-tachometer-alt", Text = "Dashboard", Action = "Dashboard", Controller = "" },
+        new { Url = "/email/inbox", Icon = "fa-inbox", Text = "Bandeja", Action = "Inbox", Controller = "" },
+        new { Url = "/automation/rules", Icon = "fa-cogs", Text = "Automatización", Action = "Rules", Controller = "" },
+        new { Url = "/ai/models", Icon = "fa-brain", Text = "Modelos IA", Action = "Models", Controller = "" },
+        new { Url = "/templates", Icon = "fa-file-alt", Text = "Templates", Action = "", Controller = "Template" },
+        new { Url = "/analytics", Icon = "fa-chart-line", Text = "Analíticas", Action = "", Controller = "Analytics" },
+        new { Url = "/integrations", Icon = "fa-plug", Text = "Integraciones", Action = "", Controller = "Integration" },
+        new { Url = "/billing/subscription", Icon = "fa-credit-card", Text = "Facturación", Action = "", Controller = "Billing" },
+        new { Url = "/settings", Icon = "fa-cog", Text = "Configuración", Action = "", Controller = "Settings" }
+    };
+}
+
+@foreach (var item in menuItems)
+{
+    var activeClass = GetActiveClass(item.Action, item.Controller, currentAction ?? "", currentController ?? "");
+    <a href="@item.Url" 
+       class="flex items-center space-x-3 p-3 rounded-lg @activeClass transition-colors"
+       @(!string.IsNullOrEmpty(onClick) ? Html.Raw($"onclick=\"{onClick}\"") : Html.Raw(""))>
+        <i class="fas @item.Icon w-5 flex-shrink-0"></i>
+        <span class="menu-item-text">@item.Text</span>
+    </a>
+}

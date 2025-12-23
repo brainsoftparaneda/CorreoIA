@@ -1,0 +1,194 @@
+@{
+    ViewData["Title"] = "Estado del Pago";
+    var purchase = ViewBag.Purchase as EmailAIReplyAssistant.Data.Models.Purchase;
+    var customer = ViewBag.Customer as EmailAIReplyAssistant.Data.Models.Customer;
+    var apiKey = ViewBag.ApiKey as string;
+    var isSuccess = ViewBag.IsSuccess as bool? ?? false;
+}
+
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mx-auto">
+        @if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg mb-6">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                    <div class="text-red-700">@ViewBag.Error</div>
+                </div>
+            </div>
+        }
+
+        @if (purchase != null)
+        {
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <!-- Header -->
+                <div class="bg-gradient-to-r @(isSuccess ? "from-green-500 to-green-600" : "from-yellow-500 to-yellow-600") p-8 text-white text-center">
+                    @if (isSuccess)
+                    {
+                        <i class="fas fa-check-circle text-6xl mb-4"></i>
+                        <h1 class="text-3xl font-bold mb-2">¡Pago Exitoso!</h1>
+                        <p class="text-green-100">Tu compra ha sido procesada correctamente</p>
+                    }
+                    else
+                    {
+                        <i class="fas fa-clock text-6xl mb-4"></i>
+                        <h1 class="text-3xl font-bold mb-2">Pago Pendiente</h1>
+                        <p class="text-yellow-100">Estamos procesando tu pago</p>
+                    }
+                </div>
+
+                <!-- Content -->
+                <div class="p-8">
+                    <!-- Purchase Info -->
+                    <div class="mb-6">
+                        <h2 class="text-xl font-bold text-gray-900 mb-4">Detalles de la Compra</h2>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <span class="text-gray-600">Plan:</span>
+                                <span class="font-semibold text-gray-900">@purchase.PlanType</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <span class="text-gray-600">Créditos:</span>
+                                <span class="font-semibold text-gray-900">@purchase.Credits.ToString("N0")</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <span class="text-gray-600">Monto:</span>
+                                <span class="font-semibold text-gray-900">$@purchase.Amount.ToString("N0")</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <span class="text-gray-600">Estado:</span>
+                                <span class="px-3 py-1 rounded-full text-sm font-semibold @(purchase.PaymentStatus == "completed" ? "bg-green-100 text-green-800" : purchase.PaymentStatus == "pending" ? "bg-yellow-100 text-yellow-800" : "bg-red-100 text-red-800")">
+                                    @(purchase.PaymentStatus == "completed" ? "Completado" : purchase.PaymentStatus == "pending" ? "Pendiente" : "Fallido")
+                                </span>
+                            </div>
+                            @if (customer != null)
+                            {
+                                <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                    <span class="text-gray-600">Email:</span>
+                                    <span class="font-semibold text-gray-900">@customer.Email</span>
+                                </div>
+                            }
+                            @if (purchase.CompletedAt.HasValue)
+                            {
+                                <div class="flex justify-between items-center py-2">
+                                    <span class="text-gray-600">Fecha de Pago:</span>
+                                    <span class="font-semibold text-gray-900">@purchase.CompletedAt.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- API Key (if success) -->
+                    @if (isSuccess && !string.IsNullOrEmpty(apiKey))
+                    {
+                        <div class="mb-6 p-6 bg-gradient-to-r from-primary-50 to-primary-100 rounded-lg border-2 border-primary-200">
+                            <h2 class="text-xl font-bold text-gray-900 mb-4">
+                                <i class="fas fa-key text-primary-600 mr-2"></i>
+                                Tu API Key
+                            </h2>
+                            <div class="mb-4">
+                                <div class="flex items-center justify-between bg-white p-4 rounded-lg border-2 border-primary-300">
+                                    <code class="text-sm font-mono text-gray-900 flex-1" id="apiKeyCode">@apiKey</code>
+                                    <button onclick="copyApiKey()" class="ml-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                                        <i class="fas fa-copy mr-2"></i>Copiar
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">
+                                <p class="text-sm text-yellow-800">
+                                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                                    <strong>Importante:</strong> Guarda esta API Key en un lugar seguro. No la compartas con nadie.
+                                </p>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Actions -->
+                    <div class="flex gap-4">
+                        @if (isSuccess)
+                        {
+                            <a href="/" class="flex-1 px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-center font-semibold">
+                                <i class="fas fa-home mr-2"></i>Ir al Inicio
+                            </a>
+                            <a href="/email/inbox" class="flex-1 px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-center font-semibold">
+                                <i class="fas fa-inbox mr-2"></i>Ver Bandeja
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="/purchase/plans" class="flex-1 px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-center font-semibold">
+                                <i class="fas fa-redo mr-2"></i>Reintentar
+                            </a>
+                            <a href="/" class="flex-1 px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-center font-semibold">
+                                <i class="fas fa-home mr-2"></i>Volver al Inicio
+                            </a>
+                        }
+                    </div>
+
+                    @if (!isSuccess)
+                    {
+                        <div class="mt-6 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-r-lg">
+                            <p class="text-sm text-blue-800">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                Si tu pago fue procesado pero aún aparece como pendiente, espera unos minutos y recarga la página.
+                            </p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="bg-white rounded-xl shadow-lg p-8 text-center">
+                <i class="fas fa-exclamation-triangle text-yellow-500 text-6xl mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Compra no encontrada</h2>
+                <p class="text-gray-600 mb-6">No se pudo encontrar la información de tu compra.</p>
+                <a href="/purchase/plans" class="inline-block px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-semibold">
+                    <i class="fas fa-shopping-cart mr-2"></i>Ver Planes
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyApiKey() {
+            const apiKey = document.getElementById('apiKeyCode').textContent.trim();
+            navigator.clipboard.writeText(apiKey).then(() => {
+                alert('API Key copiada al portapapeles');
+            }).catch(err => {
+                console.error('Error copiando:', err);
+            });
+        }
+
+        // Si el pago está pendiente, verificar estado cada 10 segundos
+        @if (!isSuccess && purchase != null)
+        {
+            <text>
+            let checkCount = 0;
+            const maxChecks = 30; // 5 minutos máximo
+
+            const checkPaymentStatus = setInterval(async () => {
+                checkCount++;
+                if (checkCount > maxChecks) {
+                    clearInterval(checkPaymentStatus);
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/purchase/@purchase.Id/status');
+                    const data = await response.json();
+                    
+                    if (data.success && data.purchase.status === 'completed') {
+                        clearInterval(checkPaymentStatus);
+                        location.reload();
+                    }
+                } catch (error) {
+                    console.error('Error verificando estado:', error);
+                }
+            }, 10000); // Cada 10 segundos
+            </text>
+        }
+    </script>
+}

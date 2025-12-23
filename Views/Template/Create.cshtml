@@ -1,0 +1,252 @@
+@{
+    ViewData["Title"] = ViewBag.Template != null ? "Editar Template" : "Crear Template";
+    var template = ViewBag.Template as EmailAIReplyAssistant.Models.TemplateModel;
+    var categories = ViewBag.Categories as List<EmailAIReplyAssistant.Models.TemplateCategoryModel> ?? new List<EmailAIReplyAssistant.Models.TemplateCategoryModel>();
+}
+
+<div class="min-h-screen bg-gray-50">
+    <!-- Header Contextual con Breadcrumb -->
+    
+    
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
+        <!-- Header -->
+        <div class="mb-6 md:mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900">@(template != null ? "Editar Template" : "Crear Nuevo Template")</h1>
+                    <p class="mt-1 md:mt-2 text-sm md:text-base text-gray-600">Crea un template de respuesta con variables dinámicas</p>
+                </div>
+                <a asp-action="Index" 
+                   class="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>Volver
+                </a>
+            </div>
+        </div>
+
+        <form id="templateForm" class="space-y-6">
+            <!-- Basic Info -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Información Básica</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Nombre del Template *
+                        </label>
+                        <input type="text" id="templateName" required
+                               value="@(template?.Name ?? "")"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                               placeholder="Ej: Respuesta de Seguimiento" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Categoría *
+                        </label>
+                        <select id="templateCategory" required
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                            <option value="">Selecciona una categoría</option>
+                            @foreach (var category in categories)
+                            {
+                                <option value="@category.Id" selected="@(template?.Category == category.Id)">
+                                    @category.Name
+                                </option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Descripción
+                    </label>
+                    <textarea id="templateDescription" rows="2"
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                              placeholder="Describe para qué se usa este template...">@(template?.Description ?? "")</textarea>
+                </div>
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Etiquetas (separadas por comas)
+                    </label>
+                    <input type="text" id="templateTags"
+                           value="@(template != null ? string.Join(", ", template.Tags) : "")"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                           placeholder="Ej: seguimiento, ventas, importante" />
+                </div>
+            </div>
+
+            <!-- Subject -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Asunto</h2>
+                <input type="text" id="templateSubject"
+                       value="@(template?.Subject ?? "")"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                       placeholder="Ej: Re: {{subject}} - Seguimiento" />
+                <p class="text-xs text-gray-500 mt-2">
+                    Puedes usar variables como {{name}}, {{email}}, {{subject}}, etc.
+                </p>
+            </div>
+
+            <!-- Body Editor -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gray-900">Cuerpo del Email</h2>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="insertVariable()" 
+                                class="px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
+                            <i class="fas fa-code mr-1"></i>Insertar Variable
+                        </button>
+                        <button type="button" onclick="extractVariables()" 
+                                class="px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
+                            <i class="fas fa-search mr-1"></i>Extraer Variables
+                        </button>
+                    </div>
+                </div>
+                <div id="editorToolbar" class="border border-gray-300 rounded-t-lg bg-gray-50 p-2 flex items-center gap-1 flex-wrap">
+                    <button type="button" onclick="formatText('bold')" class="p-2 hover:bg-gray-200 rounded" title="Negrita">
+                        <i class="fas fa-bold"></i>
+                    </button>
+                    <button type="button" onclick="formatText('italic')" class="p-2 hover:bg-gray-200 rounded" title="Cursiva">
+                        <i class="fas fa-italic"></i>
+                    </button>
+                    <button type="button" onclick="formatText('underline')" class="p-2 hover:bg-gray-200 rounded" title="Subrayado">
+                        <i class="fas fa-underline"></i>
+                    </button>
+                    <div class="w-px h-6 bg-gray-300 mx-1"></div>
+                    <button type="button" onclick="formatText('insertUnorderedList')" class="p-2 hover:bg-gray-200 rounded" title="Lista">
+                        <i class="fas fa-list-ul"></i>
+                    </button>
+                    <button type="button" onclick="formatText('insertOrderedList')" class="p-2 hover:bg-gray-200 rounded" title="Lista Numerada">
+                        <i class="fas fa-list-ol"></i>
+                    </button>
+                    <div class="w-px h-6 bg-gray-300 mx-1"></div>
+                    <button type="button" onclick="formatText('justifyLeft')" class="p-2 hover:bg-gray-200 rounded" title="Izquierda">
+                        <i class="fas fa-align-left"></i>
+                    </button>
+                    <button type="button" onclick="formatText('justifyCenter')" class="p-2 hover:bg-gray-200 rounded" title="Centro">
+                        <i class="fas fa-align-center"></i>
+                    </button>
+                    <button type="button" onclick="formatText('justifyRight')" class="p-2 hover:bg-gray-200 rounded" title="Derecha">
+                        <i class="fas fa-align-right"></i>
+                    </button>
+                </div>
+                <div id="templateBody" contenteditable="true"
+                     class="min-h-[300px] p-4 border border-t-0 border-gray-300 rounded-b-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                     style="outline: none;">
+                    @Html.Raw(template?.Body ?? "")
+                </div>
+                <p class="text-xs text-gray-500 mt-2">
+                    Usa el botón "Insertar Variable" para agregar variables dinámicas al template
+                </p>
+            </div>
+
+            <!-- Variables Info -->
+            <div class="bg-blue-50 rounded-xl p-6">
+                <h3 class="text-lg font-bold text-gray-900 mb-3">Variables Disponibles</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <div class="bg-white rounded-lg p-3">
+                        <code class="text-sm text-blue-600">{{name}}</code>
+                        <p class="text-xs text-gray-600 mt-1">Nombre del destinatario</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-3">
+                        <code class="text-sm text-blue-600">{{email}}</code>
+                        <p class="text-xs text-gray-600 mt-1">Email del destinatario</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-3">
+                        <code class="text-sm text-blue-600">{{company}}</code>
+                        <p class="text-xs text-gray-600 mt-1">Compañía del destinatario</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-3">
+                        <code class="text-sm text-blue-600">{{date}}</code>
+                        <p class="text-xs text-gray-600 mt-1">Fecha actual</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-3">
+                        <code class="text-sm text-blue-600">{{subject}}</code>
+                        <p class="text-xs text-gray-600 mt-1">Asunto del email original</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-3">
+                        <code class="text-sm text-blue-600">{{sender}}</code>
+                        <p class="text-xs text-gray-600 mt-1">Remitente del email original</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Vista Previa</h2>
+                <button type="button" onclick="previewTemplate()" 
+                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors mb-4">
+                    <i class="fas fa-eye mr-2"></i>Generar Vista Previa
+                </button>
+                <div id="previewArea" class="border border-gray-200 rounded-lg p-4 bg-gray-50 hidden">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Asunto:</label>
+                        <p id="previewSubject" class="p-2 bg-white rounded border border-gray-200"></p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Cuerpo:</label>
+                        <div id="previewBody" class="p-4 bg-white rounded border border-gray-200"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end gap-4">
+                <a asp-action="Index" 
+                   class="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                    Cancelar
+                </a>
+                <button type="button" onclick="testTemplate()" 
+                        class="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                    <i class="fas fa-vial mr-2"></i>Probar Template
+                </button>
+                <button type="submit" 
+                        class="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                    <i class="fas fa-save mr-2"></i>Guardar Template
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Variable Insert Modal -->
+<div id="variableModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-bold text-gray-900">Insertar Variable</h2>
+            <button onclick="closeVariableModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="space-y-2">
+            <button onclick="insertVariableAtCursor('name')" class="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg">
+                <code class="text-blue-600">{{name}}</code> - Nombre del destinatario
+            </button>
+            <button onclick="insertVariableAtCursor('email')" class="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg">
+                <code class="text-blue-600">{{email}}</code> - Email del destinatario
+            </button>
+            <button onclick="insertVariableAtCursor('company')" class="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg">
+                <code class="text-blue-600">{{company}}</code> - Compañía del destinatario
+            </button>
+            <button onclick="insertVariableAtCursor('date')" class="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg">
+                <code class="text-blue-600">{{date}}</code> - Fecha actual
+            </button>
+            <button onclick="insertVariableAtCursor('subject')" class="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg">
+                <code class="text-blue-600">{{subject}}</code> - Asunto del email original
+            </button>
+            <button onclick="insertVariableAtCursor('sender')" class="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg">
+                <code class="text-blue-600">{{sender}}</code> - Remitente del email original
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/template-editor.js" asp-append-version="true"></script>
+    <script>
+        @if (template != null)
+        {
+            <text>
+            window.templateData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(template));
+            </text>
+        }
+    </script>
+}
+
